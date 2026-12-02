@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org"
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout}">
 <head>
     <meta charset="UTF-8">
+    <title th:text="#{messages.title}">Messages</title>
     <style>
         .chat-list { max-height: 560px; overflow-y: auto; }
         .chat-list .conv-item { cursor: pointer; border-left: 3px solid transparent; }
@@ -30,7 +31,7 @@
     <div class="d-flex align-items-center flex-wrap gap-3 mb-4">
         <div class="d-flex align-items-center me-2">
             <i class="fas fa-comments fs-3 me-3 text-dark"></i>
-            <h4 class="mb-0 fw-bold">Messages</h4>
+            <h4 class="mb-0 fw-bold" th:text="#{messages.heading}">Messages</h4>
         </div>
     </div>
 
@@ -41,16 +42,16 @@
         <div class="col-12 col-lg-4">
             <div class="card shadow-sm border filter-card h-100">
                 <div class="card-header bg-light fw-semibold d-flex align-items-center gap-2 border-bottom text-dark">
-                    <i class="fas fa-inbox me-2"></i>Conversations
+                    <i class="fas fa-inbox me-2"></i><span th:text="#{messages.conversations}">Conversations</span>
                 </div>
                 <div class="card-body border-bottom position-relative">
                     <input type="text" id="userSearch" class="form-control form-control-sm"
-                           placeholder="Search users by name or ID..." autocomplete="off">
+                           th:placeholder="#{messages.searchPlaceholder}" autocomplete="off">
                     <div id="userResults" class="list-group position-absolute shadow-sm d-none"
                          style="z-index: 20; left: 1rem; right: 1rem;"></div>
                 </div>
                 <div id="conversationList" class="chat-list list-group list-group-flush"></div>
-                <p id="noConversations" class="text-muted p-3 mb-0 d-none">No conversations yet.</p>
+                <p id="noConversations" class="text-muted p-3 mb-0 d-none" th:text="#{messages.noConversations}">No conversations yet.</p>
             </div>
         </div>
 
@@ -58,16 +59,16 @@
         <div class="col-12 col-lg-8">
             <div class="card shadow-sm border filter-card h-100">
                 <div class="card-header bg-light fw-semibold d-flex align-items-center gap-2 border-bottom text-dark">
-                    <i class="fas fa-user me-2"></i><span id="threadTitle">Select a conversation</span>
+                    <i class="fas fa-user me-2"></i><span id="threadTitle" th:text="#{messages.selectConversation}">Select a conversation</span>
                 </div>
 
                 <div id="threadBox" class="chat-thread p-3">
-                    <p id="threadPlaceholder" class="text-muted mb-0">
+                    <p id="threadPlaceholder" class="text-muted mb-0" th:text="#{messages.threadPlaceholder}">
                         Pick a conversation on the left or start a new one with a user ID.
                     </p>
                     <div id="loadOlderWrap" class="text-center mb-3 d-none">
                         <button type="button" id="loadOlderBtn" class="btn btn-outline-secondary btn-sm">
-                            <i class="fas fa-history me-1"></i>Load older messages
+                            <i class="fas fa-history me-1"></i><span th:text="#{messages.loadOlder}">Load older messages</span>
                         </button>
                     </div>
                     <div id="messages"></div>
@@ -77,14 +78,14 @@
                     <form id="sendForm" class="d-none">
                         <div id="filePreview" class="d-flex flex-wrap gap-2 mb-2"></div>
                         <div class="d-flex align-items-end gap-2">
-                            <label class="btn btn-outline-secondary mb-0" title="Attach files (max 5, 5 MB each)">
-                                <i class="fas fa-paperclip"></i>
-                                <input type="file" id="fileInput" multiple hidden>
+                            <label class="btn btn-outline-secondary mb-0" th:title="#{messages.attachTitle}">
+                                <i class="fas fa-image"></i>
+                                <input type="file" id="fileInput" accept="image/jpeg,image/png,image/gif,image/webp" multiple hidden>
                             </label>
                             <textarea id="contentInput" class="form-control" rows="2" maxlength="5000"
-                                      placeholder="Write a message..."></textarea>
+                                      th:placeholder="#{messages.writePlaceholder}"></textarea>
                             <button type="submit" id="sendBtn" class="btn btn-primary-custom">
-                                <i class="fas fa-paper-plane me-1"></i>Send
+                                <i class="fas fa-paper-plane me-1"></i><span th:text="#{messages.send}">Send</span>
                             </button>
                         </div>
                     </form>
@@ -103,7 +104,26 @@
             const MAX_FILES = 5;
             const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
-            // Use the site's primary button colour for my message bubbles
+            const I18N = {
+                notFound: /*[[#{messages.errNotFound}]]*/ 'Not found.',
+                requestFailed: /*[[#{messages.errRequestFailed}]]*/ 'Request failed',
+                userNotFoundPrefix: /*[[#{messages.errUserNotFoundPrefix}]]*/ 'User "',
+                userNotFoundSuffix: /*[[#{messages.errUserNotFoundSuffix}]]*/ '" was not found.',
+                selfMessage: /*[[#{messages.errSelfMessage}]]*/ 'You cannot send a message to yourself.',
+                youPrefix: /*[[#{messages.youPrefix}]]*/ 'You: ',
+                photoLabel: /*[[#{messages.photoLabel}]]*/ '📷 Photo',
+                noMessagesYet: /*[[#{messages.noMessagesYet}]]*/ 'No messages yet. Say hello!',
+                attachmentAlt: /*[[#{messages.attachmentAlt}]]*/ 'Attachment',
+                attachmentLabel: /*[[#{messages.attachmentLabel}]]*/ 'Attachment',
+                deleteTitle: /*[[#{messages.deleteTitle}]]*/ 'Delete message',
+                confirmDelete: /*[[#{messages.confirmDelete}]]*/ 'Delete this message?',
+                unsupportedPhotoSuffix: /*[[#{messages.errUnsupportedPhotoSuffix}]]*/ ' is not a supported photo (JPEG, PNG, GIF or WebP).',
+                maxFilesPrefix: /*[[#{messages.errMaxFilesPrefix}]]*/ 'At most ',
+                maxFilesSuffix: /*[[#{messages.errMaxFilesSuffix}]]*/ ' photos are allowed.',
+                exceedsMbSuffix: /*[[#{messages.errExceedsMbSuffix}]]*/ ' exceeds 5 MB.',
+                noUsersFound: /*[[#{messages.noUsersFound}]]*/ 'No users found.'
+            };
+
             (function applyThemeColour() {
                 const probe = document.createElement('button');
                 probe.className = 'btn btn-primary-custom';
@@ -125,7 +145,6 @@
 
             const state = { otherId: null, otherLabel: null, nextPage: 1, hasOlder: false, files: [], knownIds: new Set() };
 
-            // ---------- helpers ----------
             function showError(msg) {
                 els.error.textContent = msg;
                 els.error.classList.remove('d-none');
@@ -139,7 +158,7 @@
                 }
                 const res = await fetch(API + path, options);
                 if (!res.ok) {
-                    let msg = res.status === 404 ? 'Not found.' : 'Request failed (' + res.status + ').';
+                    let msg = res.status === 404 ? I18N.notFound : `${I18N.requestFailed} (${res.status}).`;
                     try { const j = await res.json(); if (j.message) msg = j.message; } catch (e) { /* no body */ }
                     const err = new Error(msg);
                     err.status = res.status;
@@ -153,7 +172,6 @@
             const fmtDate = (iso) => new Date(iso).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
             const nearBottom = () => els.box.scrollHeight - els.box.scrollTop - els.box.clientHeight < 80;
 
-            // ---------- conversations ----------
             async function loadConversations() {
                 try {
                     const convs = await api('/conversations');
@@ -167,8 +185,8 @@
                         name.textContent = label(c.otherUserName, c.otherUserAlias, c.otherUserId);
                         const last = document.createElement('div');
                         last.className = 'small text-muted text-truncate';
-                        const prefix = c.lastMessageSenderId === ME ? 'You: ' : '';
-                        last.textContent = prefix + (c.lastMessageContent || (c.lastMessageHasAttachments ? '📎 Attachment' : ''));
+                        const prefix = c.lastMessageSenderId === ME ? I18N.youPrefix : '';
+                        last.textContent = prefix + (c.lastMessageContent || (c.lastMessageHasAttachments ? I18N.photoLabel : ''));
                         const date = document.createElement('div');
                         date.className = 'small text-muted';
                         date.textContent = fmtDate(c.lastMessageDate);
@@ -179,16 +197,15 @@
                 } catch (e) { showError(e.message); }
             }
 
-            // ---------- thread ----------
             async function openConversation(otherId) {
-                if (otherId === ME) { showError('You cannot send a message to yourself.'); return; }
+                if (otherId === ME) { showError(I18N.selfMessage); return; }
 
                 let other, page;
                 try {
                     other = await api('/users/' + encodeURIComponent(otherId));
                     page = await api('/conversations/' + encodeURIComponent(other.id) + '?page=0&size=' + PAGE_SIZE);
                 } catch (e) {
-                    showError(e.status === 404 ? 'User "' + otherId + '" was not found.' : e.message);
+                    showError(e.status === 404 ? `${I18N.userNotFoundPrefix}${otherId}${I18N.userNotFoundSuffix}` : e.message);
                     return;
                 }
 
@@ -205,7 +222,7 @@
 
                 page.content.slice().reverse().forEach(m => appendMessage(m));
                 if (page.content.length === 0) {
-                    els.placeholder.textContent = 'No messages yet. Say hello!';
+                    els.placeholder.textContent = I18N.noMessagesYet;
                     els.placeholder.classList.remove('d-none');
                 } else {
                     els.placeholder.classList.add('d-none');
@@ -222,7 +239,6 @@
                     state.nextPage++;
                     state.hasOlder = !page.last;
                     els.olderWrap.classList.toggle('d-none', !state.hasOlder);
-                    // page.content is newest-first; prepend each so the oldest ends up on top
                     page.content.forEach(m => prependMessage(m));
                     els.box.scrollTop = els.box.scrollHeight - prevHeight;
                 } catch (e) { showError(e.message); }
@@ -235,10 +251,8 @@
                     const stick = nearBottom();
                     const fresh = page.content.filter(m => !state.knownIds.has(m.id)).reverse();
                     fresh.forEach(m => appendMessage(m));
-                    // remove bubbles of messages that were deleted
                     const live = new Set(page.content.map(m => m.id));
                     els.messages.querySelectorAll('.msg-row').forEach(row => {
-                        const oldestLoaded = page.content.length ? page.content[page.content.length - 1].dateSent : null;
                         if (!live.has(row.dataset.id) && !state.hasOlder) { row.remove(); state.knownIds.delete(row.dataset.id); }
                     });
                     if (fresh.length) els.placeholder.classList.add('d-none');
@@ -268,13 +282,13 @@
                     const link = document.createElement('a');
                     link.href = url; link.target = '_blank'; link.rel = 'noopener';
                     const img = document.createElement('img');
-                    img.src = url; img.alt = 'Attachment';
+                    img.src = url; img.alt = I18N.attachmentAlt;
                     img.addEventListener('error', () => {
                         img.remove();
                         link.innerHTML = '';
                         const icon = document.createElement('i');
                         icon.className = 'fas fa-paperclip me-1';
-                        link.append(icon, document.createTextNode('Attachment (' + fmtSize(att.sizeBytes) + ')'));
+                        link.append(icon, document.createTextNode(`${I18N.attachmentLabel} (${fmtSize(att.sizeBytes)})`));
                     });
                     link.appendChild(img);
                     wrap.appendChild(link);
@@ -286,7 +300,7 @@
                 meta.append(document.createTextNode(fmtDate(m.dateSent)));
                 if (mine) {
                     const del = document.createElement('button');
-                    del.type = 'button'; del.className = 'msg-del'; del.title = 'Delete message';
+                    del.type = 'button'; del.className = 'msg-del'; del.title = I18N.deleteTitle;
                     del.innerHTML = '<i class="fas fa-trash-alt"></i>';
                     del.addEventListener('click', () => deleteMessage(m.id, row));
                     meta.appendChild(del);
@@ -309,7 +323,7 @@
             }
 
             async function deleteMessage(id, row) {
-                if (!confirm('Delete this message?')) return;
+                if (!confirm(I18N.confirmDelete)) return;
                 try {
                     await api('/' + encodeURIComponent(id), { method: 'DELETE' });
                     row.remove();
@@ -318,7 +332,6 @@
                 } catch (e) { showError(e.message); }
             }
 
-            // ---------- sending ----------
             function renderFilePreview() {
                 els.preview.innerHTML = '';
                 state.files.forEach((f, i) => {
@@ -333,10 +346,16 @@
                 });
             }
 
+            const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+
             els.file.addEventListener('change', () => {
                 for (const f of els.file.files) {
-                    if (state.files.length >= MAX_FILES) { showError('At most ' + MAX_FILES + ' attachments are allowed.'); break; }
-                    if (f.size > MAX_FILE_BYTES) { showError(f.name + ' exceeds 5 MB.'); continue; }
+                    if (!ALLOWED_TYPES.includes(f.type)) {
+                        showError(f.name + I18N.unsupportedPhotoSuffix);
+                        continue;
+                    }
+                    if (state.files.length >= MAX_FILES) { showError(`${I18N.maxFilesPrefix}${MAX_FILES}${I18N.maxFilesSuffix}`); break; }
+                    if (f.size > MAX_FILE_BYTES) { showError(f.name + I18N.exceedsMbSuffix); continue; }
                     state.files.push(f);
                 }
                 els.file.value = '';
@@ -378,12 +397,12 @@
             async function searchUsers(q) {
                 try {
                     const users = await api('/users?q=' + encodeURIComponent(q));
-                    if (els.search.value.trim() !== q) return; // a newer search is already running
+                    if (els.search.value.trim() !== q) return;
                     els.results.innerHTML = '';
                     if (users.length === 0) {
                         const empty = document.createElement('div');
                         empty.className = 'list-group-item text-muted small';
-                        empty.textContent = 'No users found.';
+                        empty.textContent = I18N.noUsersFound;
                         els.results.appendChild(empty);
                     }
                     users.forEach(u => {
@@ -420,7 +439,6 @@
                 if (ev.target !== els.search && !els.results.contains(ev.target)) hideResults();
             });
 
-            // ---------- init ----------
             loadConversations();
             const preselect = new URLSearchParams(location.search).get('with');
             if (preselect) openConversation(preselect);

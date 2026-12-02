@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" lang="en">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      th:lang="${#locale.language}">
 <head>
     <link rel="icon" href="/FINKI-logo.png" type="image/x-icon" sizes="16x16">
     <link rel="stylesheet" href="/css/studentsViewStyle.css">
@@ -16,7 +18,7 @@
     <link rel="stylesheet" th:href="@{/css/custom.css}">
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FINKI | Lost & Found</title>
+    <title th:text="#{app.title}">FINKI | Lost &amp; Found</title>
     <style>
         body {
             min-height: 100vh;
@@ -49,5 +51,23 @@
     </div>
 </div>
 <div th:replace="~{fragments/footer :: footer}"></div>
+
+<!-- Language Toggle (place wherever you need it, e.g., inside fragments/header.html) -->
+<div class="lang-switch" th:with="targetLang=${#locale.language == 'mk' ? 'en' : 'mk'}">
+    <a th:href="@{''(lang=${targetLang})}"
+       class="lang-toggle"
+       th:classappend="${#locale.language == 'en'} ? ' lang-toggle--en'"
+       th:attr="data-lang=${#locale.language}"
+       aria-label="Промени јазик">
+
+        <span class="lang" th:classappend="${#locale.language == 'mk'} ? ' lang--active'">MK</span>
+
+        <span class="lang-toggle__track" aria-hidden="true">
+            <span class="lang-toggle__thumb"></span>
+        </span>
+
+        <span class="lang" th:classappend="${#locale.language == 'en'} ? ' lang--active'">EN</span>
+    </a>
+</div>
 </body>
 </html>

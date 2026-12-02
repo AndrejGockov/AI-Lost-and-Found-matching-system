@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org"
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout}">
 <head>
@@ -11,7 +11,7 @@
     <!-- Back button -->
     <div class="mb-3">
         <a th:href="@{/found-items}" class="btn btn-outline-secondary btn-sm">
-            <i class="fas fa-arrow-left me-1"></i>Back
+            <i class="fas fa-arrow-left me-1"></i><span th:text="#{common.back}">Back</span>
         </a>
     </div>
 
@@ -37,10 +37,10 @@
             <!-- Top Metadata -->
             <div class="row g-3">
                 <div class="col-md-12">
-                    <p class="mb-2"><strong><i class="fas fa-user-check text-primary-custom me-2"></i>Current holder:</strong> <span th:text="${item.holderName}">Holder Name</span></p>
-                    <p class="mb-2"><strong><i class="fas fa-user text-primary-custom me-2"></i>Posted by:</strong> <span th:text="${item.posterName}">Poster Name</span></p>
-                    <p class="mb-2"><strong><i class="fas fa-calendar-alt text-primary-custom me-2"></i>Date posted:</strong> <span th:text="${#temporals.format(item.datePosted, 'dd.MM.yyyy HH:mm')}"></span></p>
-                    <p class="mb-2"><strong><i class="fas fa-clock text-primary-custom me-2"></i>Last updated:</strong> <span th:text="${#temporals.format(item.lastUpdated, 'dd.MM.yyyy HH:mm')}"></span></p>
+                    <p class="mb-2"><strong><i class="fas fa-user-check text-primary-custom me-2"></i><span th:text="#{details.currentHolder}">Current holder</span>:</strong> <span th:text="${item.holderName}">Holder Name</span></p>
+                    <p class="mb-2"><strong><i class="fas fa-user text-primary-custom me-2"></i><span th:text="#{details.postedBy}">Posted by</span>:</strong> <span th:text="${item.posterName}">Poster Name</span></p>
+                    <p class="mb-2"><strong><i class="fas fa-calendar-alt text-primary-custom me-2"></i><span th:text="#{details.datePosted}">Date posted</span>:</strong> <span th:text="${#temporals.format(item.datePosted, 'dd.MM.yyyy HH:mm')}"></span></p>
+                    <p class="mb-2"><strong><i class="fas fa-clock text-primary-custom me-2"></i><span th:text="#{details.lastUpdated}">Last updated</span>:</strong> <span th:text="${#temporals.format(item.lastUpdated, 'dd.MM.yyyy HH:mm')}"></span></p>
                 </div>
             </div>
 
@@ -48,30 +48,30 @@
             <div class="mt-3 pt-3 border-top">
                 <!-- Description displayed only if not null -->
                 <div th:if="${item.description != null}">
-                    <p class="mb-2"><strong>Description:</strong></p>
+                    <p class="mb-2"><strong th:text="#{form.description}">Description</strong>:</p>
                     <p class="text-muted" th:text="${item.description}">Description</p>
                 </div>
 
                 <div class="mt-3">
                     <p class="mb-2" th:if="${item.dateFound != null}">
-                        <strong><i class="fas fa-calendar-check text-primary-custom me-2"></i>Date found:</strong>
+                        <strong><i class="fas fa-calendar-check text-primary-custom me-2"></i><span th:text="#{details.dateFound}">Date found</span>:</strong>
                         <span th:text="${#temporals.format(item.dateFound, 'dd.MM.yyyy HH:mm')}"></span>
                     </p>
                     <p class="mb-2" th:if="${item.locationFound != null}">
-                        <strong><i class="fas fa-map-marker-alt text-primary-custom me-2"></i>Location:</strong>
+                        <strong><i class="fas fa-map-marker-alt text-primary-custom me-2"></i><span th:text="#{details.location}">Location</span>:</strong>
                         <span th:text="${item.locationFound}"></span>
                     </p>
                 </div>
 
                 <!-- Display Attached Images -->
                 <div th:if="${item.images != null and !item.images.empty}" class="mt-4">
-                    <h5 class="mb-3"><i class="fas fa-images me-2"></i>Images</h5>
+                    <h5 class="mb-3"><i class="fas fa-images me-2"></i><span th:text="#{details.images}">Images</span></h5>
                     <div class="d-flex gap-3 flex-wrap">
                         <div th:each="img : ${item.images}">
                             <a href="#" data-bs-toggle="modal" data-bs-target="#imageModal"
                                th:onclick="'openImageModal(\'' + @{/found-items/images/{id}(id=${img.id})} + '\')'">
                                 <img th:src="@{/found-items/images/{id}(id=${img.id})}"
-                                     alt="Found Item Image"
+                                     th:alt="#{details.imageAlt}"
                                      class="img-thumbnail"
                                      style="width: 150px; height: 150px; object-fit: cover; cursor: pointer;">
                             </a>
@@ -86,17 +86,18 @@
                         <a th:href="@{/found-items/edit/{id}(id=${item.id})}"
                            class="btn btn-primary-custom btn-sm"
                            th:classappend="${item.status.name() != 'UNRESOLVED'} ? 'disabled pe-none opacity-50' : ''">
-                            <i class="fas fa-edit me-1"></i>Edit
+                            <i class="fas fa-edit me-1"></i><span th:text="#{common.edit}">Edit</span>
                         </a>
 
                         <!-- Delete Button -->
                         <form method="post" th:action="@{/found-items/delete/{id}(id=${item.id})}"
-                              onsubmit="return confirm('Delete this item?');" style="display:inline; margin:0;">
+                              th:attr="data-confirm=#{details.confirmDelete}"
+                              onsubmit="return confirm(this.getAttribute('data-confirm'));" style="display:inline; margin:0;">
                             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                             <button type="submit" class="btn btn-danger btn-sm"
                                     th:classappend="${item.status.name() != 'UNRESOLVED'} ? 'disabled pe-none opacity-50' : ''"
                                     th:attr="disabled=${item.status.name() != 'UNRESOLVED'} ? 'disabled' : null">
-                                <i class="fas fa-trash me-1"></i>Delete
+                                <i class="fas fa-trash me-1"></i><span th:text="#{common.delete}">Delete</span>
                             </button>
                         </form>
 
@@ -105,13 +106,13 @@
                             <form id="resolvedForm" method="post" th:action="@{/found-items/update-status/{id}(id=${item.id})}" onsubmit="disableButtons()" style="display:inline; margin:0;">
                                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                                 <input type="hidden" name="itemStatus" value="RESOLVED"/>
-                                <button type="submit" class="btn btn-success btn-sm" id="resolvedBtn">Mark as resolved</button>
+                                <button type="submit" class="btn btn-success btn-sm" id="resolvedBtn" th:text="#{details.markResolved}">Mark as resolved</button>
                             </form>
 
                             <form id="lostForm" method="post" th:action="@{/found-items/update-status/{id}(id=${item.id})}" onsubmit="disableButtons()" style="display:inline; margin:0;">
                                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                                 <input type="hidden" name="itemStatus" value="PERMANENTLY_LOST"/>
-                                <button type="submit" class="btn btn-danger btn-sm" id="lostBtn">Mark as lost</button>
+                                <button type="submit" class="btn btn-danger btn-sm" id="lostBtn" th:text="#{details.markLost}">Mark as lost</button>
                             </form>
                         </th:block>
 
@@ -121,7 +122,7 @@
                               style="display:inline; margin:0;">
                             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                             <button type="submit" class="btn btn-outline-danger btn-sm">
-                                <i class="fas fa-rotate-left me-1"></i>Retract offer to:
+                                <i class="fas fa-rotate-left me-1"></i><span th:text="#{details.retractOffer}">Retract offer to</span>:
                                 <span th:text="${pendingTransfer.newHolderName}"></span>
                             </button>
                         </form>
@@ -132,18 +133,18 @@
                     <div id="transfer"
                          th:if="${pendingTransfer == null and item.status.name() == 'UNRESOLVED'}"
                          class="mt-4 pt-3 border-top">
-                        <h5 class="mb-3"><i class="fas fa-right-left me-2"></i>Transfer item</h5>
+                        <h5 class="mb-3"><i class="fas fa-right-left me-2"></i><span th:text="#{details.transferItem}">Transfer item</span></h5>
 
                         <form method="get" th:action="@{/found-items/{id}(id=${item.id})}" class="d-flex gap-2 mb-3">
                             <input type="text" name="query" th:value="${query}" class="form-control"
-                                   placeholder="Search for a professor or student by name">
+                                   th:placeholder="#{details.searchUserPlaceholder}">
                             <button type="submit" class="btn btn-primary-custom btn-sm">
-                                <i class="fas fa-search me-1"></i>Search
+                                <i class="fas fa-search me-1"></i><span th:text="#{common.search}">Search</span>
                             </button>
                         </form>
 
                         <p th:if="${query != null and !query.isEmpty() and (results == null or results.empty)}"
-                           class="text-muted">No matching users found.</p>
+                           class="text-muted" th:text="#{details.noUsersFound}">No matching users found.</p>
 
                         <ul th:if="${results != null and !results.empty}" class="list-group">
                             <li class="list-group-item d-flex justify-content-between align-items-center"
@@ -156,7 +157,7 @@
                                     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                                     <input type="hidden" name="holderUsername" th:value="${candidate.id}"/>
                                     <button type="submit" class="btn btn-sm btn-primary-custom">
-                                        <i class="fas fa-paper-plane me-1"></i>Send offer
+                                        <i class="fas fa-paper-plane me-1"></i><span th:text="#{details.sendOffer}">Send offer</span>
                                     </button>
                                 </form>
                             </li>
@@ -169,27 +170,27 @@
                      class="mt-4 pt-3 border-top">
                     <p class="mb-2">
                         <strong><i class="fas fa-right-left text-primary-custom me-2"></i></strong>
-                        <span th:text="${item.holderName}"></span> wants to transfer this item to you.
+                        <span th:text="${item.holderName}"></span> <span th:text="#{details.wantsToTransfer}">wants to transfer this item to you.</span>
                     </p>
                     <div class="d-flex flex-wrap align-items-center gap-2">
                         <form method="post" th:action="@{/found-items/{id}/accept-transfer(id=${item.id})}" style="display:inline; margin:0;">
                             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                             <button type="submit" class="btn btn-success btn-sm">
-                                <i class="fas fa-check me-1"></i>Accept transfer
+                                <i class="fas fa-check me-1"></i><span th:text="#{details.acceptTransfer}">Accept transfer</span>
                             </button>
                         </form>
                         <form method="post" th:action="@{/found-items/{id}/reject-transfer(id=${item.id})}" style="display:inline; margin:0;">
                             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                             <button type="submit" class="btn btn-danger btn-sm">
-                                <i class="fas fa-xmark me-1"></i>Reject transfer
+                                <i class="fas fa-xmark me-1"></i><span th:text="#{details.rejectTransfer}">Reject transfer</span>
                             </button>
                         </form>
                     </div>
                 </div>
 
                 <div class="d-flex align-items-center justify-content-between mb-3 mt-4">
-                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>Holder history</h5>
-                    <a th:href="@{/found-items/{id}/holder-history(id=${item.id})}" class="btn btn-sm btn-outline-secondary">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i><span th:text="#{history.title}">Holder history</span></h5>
+                    <a th:href="@{/found-items/{id}/holder-history(id=${item.id})}" class="btn btn-sm btn-outline-secondary" th:text="#{details.viewFullHistory}">
                         View full history
                     </a>
                 </div>
@@ -202,8 +203,8 @@
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content bg-transparent border-0">
                 <div class="modal-body text-center position-relative p-0">
-                    <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3 z-3" data-bs-dismiss="modal" aria-label="Close"></button>
-                    <img id="modalImage" src="" class="img-fluid rounded shadow-lg" style="max-height: 85vh; object-fit: contain;" alt="Zoomed Image">
+                    <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3 z-3" data-bs-dismiss="modal" th:aria-label="#{common.close}"></button>
+                    <img id="modalImage" src="" class="img-fluid rounded shadow-lg" style="max-height: 85vh; object-fit: contain;" th:alt="#{details.zoomedImageAlt}">
                 </div>
             </div>
         </div>
@@ -221,7 +222,6 @@
             if (rb) rb.disabled = true;
         }
 
-        // After a search the page reloads with ?query=..., so jump back to the transfer panel
         (function () {
             var panel = document.getElementById('transfer');
             if (panel && new URLSearchParams(window.location.search).has('query')) {

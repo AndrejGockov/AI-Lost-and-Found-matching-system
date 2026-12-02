@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org"
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout}">
 <head>
     <meta charset="UTF-8">
+    <title th:text="#{myReports.title}">My reports</title>
 </head>
 <body>
 <div layout:fragment="content" class="container mt-4 mb-5">
@@ -11,15 +12,15 @@
     <div class="d-flex align-items-center flex-wrap gap-3 mb-4">
         <div class="d-flex align-items-center me-2">
             <i class="fas fa-clipboard-list fs-3 me-3 text-dark"></i>
-            <h4 class="mb-0 fw-bold">My reports</h4>
+            <h4 class="mb-0 fw-bold" th:text="#{myReports.heading}">My reports</h4>
         </div>
 
         <div class="d-flex align-items-center gap-2">
             <a th:href="@{/lost-items/add}" class="btn btn-primary-custom btn-sm">
-                <i class="fas fa-plus-circle me-1"></i>Add lost item
+                <i class="fas fa-plus-circle me-1"></i><span th:text="#{lostItems.addButton}">Add lost item</span>
             </a>
             <a th:href="@{/found-items/add}" class="btn btn-primary-custom btn-sm">
-                <i class="fas fa-plus-circle me-1"></i>Add found item
+                <i class="fas fa-plus-circle me-1"></i><span th:text="#{foundItems.addButton}">Add found item</span>
             </a>
         </div>
     </div>
@@ -29,19 +30,19 @@
     <!-- Filter form card container -->
     <div class="card shadow-sm mb-4 border filter-card">
         <div class="card-header bg-light fw-semibold d-flex align-items-center gap-2 border-bottom text-dark">
-            <i class="fas fa-filter me-2"></i>Filters
+            <i class="fas fa-filter me-2"></i><span th:text="#{foundItems.filters}">Filters</span>
         </div>
         <div class="card-body">
             <form method="get" th:action="@{/my-reports}" class="d-flex flex-wrap align-items-end gap-3">
                 <div class="flex-grow-1" style="min-width: 200px;">
-                    <label class="form-label mb-1 fw-semibold"><i class="fas fa-tag text-primary-custom me-2"></i>Title</label>
+                    <label class="form-label mb-1 fw-semibold"><i class="fas fa-tag text-primary-custom me-2"></i><span th:text="#{form.title}">Title</span></label>
                     <input type="text" name="title" th:value="${param.title}" class="form-control">
                 </div>
 
                 <div class="flex-grow-1" style="min-width: 200px;">
-                    <label class="form-label mb-1 fw-semibold"><i class="fas fa-info-circle text-primary-custom me-2"></i>Status</label>
+                    <label class="form-label mb-1 fw-semibold"><i class="fas fa-info-circle text-primary-custom me-2"></i><span th:text="#{foundItems.status}">Status</span></label>
                     <select name="status" class="form-control">
-                        <option value="">All</option>
+                        <option value="" th:text="#{common.all}">All</option>
                         <option th:each="s : ${itemStatus}"
                                 th:value="${s}"
                                 th:text="${s.displayName}"
@@ -50,32 +51,35 @@
                 </div>
 
                 <div>
-                    <label class="form-label mb-1 fw-semibold d-block"><i class="fas fa-exchange-alt text-primary-custom me-2"></i>Type</label>
+                    <label class="form-label mb-1 fw-semibold d-block"><i class="fas fa-exchange-alt text-primary-custom me-2"></i><span th:text="#{myReports.type}">Type</span></label>
                     <div class="btn-group" role="group" style="height: 38px;">
                         <a th:href="@{/my-reports(title=${param.title}, status=${param.status})}"
                            class="btn btn-sm d-flex align-items-center px-3"
-                           th:classappend="${param.type == null} ? 'btn-primary-custom' : 'btn-outline-secondary'">All</a>
+                           th:classappend="${param.type == null} ? 'btn-primary-custom' : 'btn-outline-secondary'"
+                           th:text="#{common.all}">All</a>
                         <a th:href="@{/my-reports(title=${param.title}, status=${param.status}, type='LOST')}"
                            class="btn btn-sm d-flex align-items-center px-3"
-                           th:classappend="${param.type != null and param.type[0] == 'LOST'} ? 'btn-primary-custom' : 'btn-outline-secondary'">Lost</a>
+                           th:classappend="${param.type != null and param.type[0] == 'LOST'} ? 'btn-primary-custom' : 'btn-outline-secondary'"
+                           th:text="#{myReports.typeLost}">Lost</a>
                         <a th:href="@{/my-reports(title=${param.title}, status=${param.status}, type='FOUND')}"
                            class="btn btn-sm d-flex align-items-center px-3"
-                           th:classappend="${param.type != null and param.type[0] == 'FOUND'} ? 'btn-primary-custom' : 'btn-outline-secondary'">Found</a>
+                           th:classappend="${param.type != null and param.type[0] == 'FOUND'} ? 'btn-primary-custom' : 'btn-outline-secondary'"
+                           th:text="#{myReports.typeFound}">Found</a>
                     </div>
                 </div>
 
                 <input type="hidden" name="results" th:if="${param.results != null}" th:value="${param.results[0]}">
 
                 <div class="d-flex gap-2 ms-auto">
-                    <button type="submit" class="btn btn-primary-custom"><i class="fas fa-search me-2"></i>Search</button>
+                    <button type="submit" class="btn btn-primary-custom"><i class="fas fa-search me-2"></i><span th:text="#{common.search}">Search</span></button>
                     <a th:if="${param.title != null and !param.title.empty} or ${param.status != null and !param.status.empty} or ${param.type != null and !param.type.empty}"
-                       th:href="@{/my-reports}" class="btn btn-outline-secondary"><i class="bi bi-x-circle me-1"></i>Clear</a>
+                       th:href="@{/my-reports}" class="btn btn-outline-secondary"><i class="bi bi-x-circle me-1"></i><span th:text="#{common.clear}">Clear</span></a>
                 </div>
             </form>
         </div>
     </div>
 
-    <p th:if="${items.empty}" class="text-muted">No items found.</p>
+    <p th:if="${items.empty}" class="text-muted" th:text="#{foundItems.noItems}">No items found.</p>
 
     <div th:unless="${items.empty}" class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 mb-3">
         <div th:each="item : ${items.content}" class="col">

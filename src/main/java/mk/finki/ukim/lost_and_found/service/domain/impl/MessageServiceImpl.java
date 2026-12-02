@@ -7,6 +7,7 @@ import mk.finki.ukim.lost_and_found.model.domain.User;
 import mk.finki.ukim.lost_and_found.repository.MessageAttachmentRepository;
 import mk.finki.ukim.lost_and_found.repository.MessageRepository;
 import mk.finki.ukim.lost_and_found.service.domain.MessageService;
+import mk.finki.ukim.lost_and_found.util.ImageTypeDetector;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -64,6 +65,10 @@ public class MessageServiceImpl implements MessageService {
             if (bytes.length > MAX_ATTACHMENT_BYTES) {
                 throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE,
                         "Attachment exceeds " + (MAX_ATTACHMENT_BYTES / (1024 * 1024)) + " MB");
+            }
+            if (ImageTypeDetector.detect(bytes) == null) {
+                throw new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+                        "Only photos are allowed as attachments (JPEG, PNG, GIF or WebP)");
             }
             MessageAttachment attachment = new MessageAttachment();
             attachment.setMessage(message);

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org"
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout}">
 <head>
     <meta charset="UTF-8">
-    <title th:text="${item != null} ? 'Edit Lost Item' : 'Add Lost Item'">Lost Item Form</title>
+    <title th:text="${item != null} ? #{lostForm.editTitle} : #{lostForm.addTitle}">Lost Item Form</title>
     <style>
         .image-preview-container {
             display: flex;
@@ -56,7 +56,7 @@
     <div class="row justify-content-center">
         <div class="col-12 col-md-8 col-lg-6">
             <div class="form-card p-4">
-                <h2 class="text-center mb-4 fw-bold text-dark" th:text="${item != null} ? 'Edit Lost Item' : 'Add Lost Item'">Lost Item Form</h2>
+                <h2 class="text-center mb-4 fw-bold text-dark" th:text="${item != null} ? #{lostForm.editTitle} : #{lostForm.addTitle}">Lost Item Form</h2>
 
                 <!-- Error message text container -->
                 <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
@@ -67,31 +67,31 @@
                       th:action="${item != null} ? @{/lost-items/{id}(id=${item.id()})} : @{/lost-items}">
 
                     <div class="mb-3">
-                        <label for="title" class="form-label fw-semibold">Title</label>
+                        <label for="title" class="form-label fw-semibold" th:text="#{form.title}">Title</label>
                         <input type="text" id="title" name="title" required class="form-control"
                                th:value="${item != null} ?${item.title()} : ''">
                     </div>
 
                     <div class="mb-3">
-                        <label for="description" class="form-label fw-semibold">Description</label>
+                        <label for="description" class="form-label fw-semibold" th:text="#{form.description}">Description</label>
                         <textarea id="description" name="description" rows="4" required class="form-control"
                                   th:text="${item != null} ?${item.description()} : ''"></textarea>
                     </div>
 
                     <div class="mb-3">
-                        <label for="dateLost" class="form-label fw-semibold">Date Lost</label>
+                        <label for="dateLost" class="form-label fw-semibold" th:text="#{lostForm.dateLost}">Date Lost</label>
                         <input type="datetime-local" id="dateLost" name="dateLost" required class="form-control"
                                th:value="${dateLostValue}">
                     </div>
 
                     <div class="mb-3">
-                        <label for="locationLost" class="form-label fw-semibold">Location Lost</label>
+                        <label for="locationLost" class="form-label fw-semibold" th:text="#{lostForm.locationLost}">Location Lost</label>
                         <input type="text" id="locationLost" name="locationLost" required class="form-control"
                                th:value="${item != null} ?${item.locationLost()} : ''">
                     </div>
 
                     <div class="mb-3">
-                        <label for="images" class="form-label fw-semibold">Upload Images (Multiple allowed - PNG, JPG, WebP only)</label>
+                        <label for="images" class="form-label fw-semibold" th:text="#{form.uploadImages}">Upload Images (Multiple allowed - PNG, JPG, WebP only)</label>
                         <input type="file" id="images" name="images" accept="image/png, image/jpeg, image/webp" multiple class="form-control">
 
                         <!-- Image Preview Container directly below input without background box wrapper -->
@@ -99,8 +99,8 @@
                             <!-- Existing server-saved images -->
                             <th:block th:if="${item != null and item.images() != null}">
                                 <div th:each="img : ${item.images()}" class="image-card">
-                                    <img th:src="@{/lost-items/images/{id}(id=${img.id()})}" alt="Item Image">
-                                    <button type="button" class="remove-btn" title="Remove image" onclick="removeServerImage(this)"><i class="bi bi-x"></i></button>
+                                    <img th:src="@{/lost-items/images/{id}(id=${img.id()})}" th:alt="#{lostDetails.imageAlt}">
+                                    <button type="button" class="remove-btn" th:title="#{form.removeImage}" onclick="removeServerImage(this)"><i class="bi bi-x"></i></button>
                                     <input type="checkbox" name="deleteImageIds" th:value="${img.id()}" style="display: none;" />
                                 </div>
                             </th:block>
@@ -108,15 +108,19 @@
                     </div>
 
                     <div class="d-flex justify-content-between align-items-center mt-4">
-                        <button type="submit" class="btn btn-primary-custom px-4" th:text="${item != null} ? 'Update' : 'Create'">Submit</button>
-                        <a th:href="@{/lost-items}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary-custom px-4" th:text="${item != null} ? #{common.update} : #{common.create}">Submit</button>
+                        <a th:href="@{/lost-items}" class="btn btn-outline-secondary" th:text="#{common.cancel}">Cancel</a>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 
-    <script>
+    <script th:inline="javascript">
+        const removeImageTitle = /*[[#{form.removeImage}]]*/ 'Remove image';
+        const unsupportedFilesPrefix = /*[[#{form.unsupportedFilesPrefix}]]*/ 'The following file(s) are not supported: ';
+        const unsupportedFilesSuffix = /*[[#{form.unsupportedFilesSuffix}]]*/ '. Please upload only PNG, JPG, or WebP images.';
+
         const imageInput = document.getElementById('images');
         const previewContainer = document.getElementById('imagePreviewContainer');
         const clientError = document.getElementById('clientError');
@@ -131,7 +135,6 @@
             for (let i = 0; i < files.length; i++) {
                 const file = files[i];
 
-                // Validate file type
                 if (!allowedTypes.includes(file.type)) {
                     invalidFiles.push(file.name);
                     continue;
@@ -152,7 +155,7 @@
                         btn.type = 'button';
                         btn.className = 'remove-btn';
                         btn.innerHTML = '<i class="bi bi-x"></i>';
-                        btn.title = 'Remove image';
+                        btn.title = removeImageTitle;
                         btn.onclick = function() {
                             const newDt = new DataTransfer();
                             for (let j = 0; j < dataTransfer.files.length; j++) {
@@ -176,7 +179,7 @@
             }
 
             if (invalidFiles.length > 0) {
-                clientError.textContent = `The following file(s) are not supported: ${invalidFiles.join(', ')}. Please upload only PNG, JPG, or WebP images.`;
+                clientError.textContent = `${unsupportedFilesPrefix}${invalidFiles.join(', ')}${unsupportedFilesSuffix}`;
                 clientError.style.display = 'block';
             } else {
                 clientError.textContent = '';
@@ -190,7 +193,7 @@
             const card = button.closest('.image-card');
             const checkbox = card.querySelector('input[type="checkbox"]');
             if (checkbox) {
-                checkbox.checked = true;   // submitted as deleteImageIds
+                checkbox.checked = true;
             }
             card.style.display = 'none';
         }

@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout}">
 <head>
-    <title>Error</title>
-
+    <title th:text="#{error.title}">Error</title>
 </head>
 <body>
 <div layout:fragment="content">
     <div class="container mt-4">
-        <h1>Error <span th:text="${status}"></span>: <span th:text="${error}"></span></h1>
+        <h1><span th:text="#{error.heading}">Error</span> <span th:text="${status}"></span>: <span th:text="${error}"></span></h1>
         <h2 th:text="${message}"></h2>
 
         <div th:if="${exception != null}">
-            <span><strong>Exception</strong></span>
+            <span><strong th:text="#{error.exception}">Exception</strong></span>
             <span th:text="${exception}"></span>
         </div>
     </div>

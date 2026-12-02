@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout}">
 <head>
-    <title>Почетна Страна</title>
-
+    <title th:text="#{index.title}">Почетна Страна</title>
 </head>
 <body>
 <div layout:fragment="content">
     <div class="container mt-4">
-        <h1>Систем за Lost&Found</h1>
+        <h1 th:text="#{index.heading}">Систем за Lost&amp;Found</h1>
     </div>
 </div>
 </body>

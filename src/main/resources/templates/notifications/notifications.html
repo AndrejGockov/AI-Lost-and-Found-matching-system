@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org"
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout}">
 <head>
     <meta charset="UTF-8">
-    <title>Notifications</title>
+    <title th:text="#{notifications.title}">Notifications</title>
     <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}"/>
     <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}"/>
 </head>
@@ -13,16 +13,16 @@
     <div class="d-flex align-items-center justify-content-between mb-4">
         <div class="d-flex align-items-center">
             <i class="fas fa-bell fs-3 me-3 text-dark"></i>
-            <h4 class="mb-0 fw-bold">Notifications</h4>
+            <h4 class="mb-0 fw-bold" th:text="#{notifications.heading}">Notifications</h4>
         </div>
         <button th:if="${!notifications.empty}" type="button" id="markAllReadBtn"
                 class="btn btn-outline-secondary btn-sm"
                 th:attr="data-url=@{/notifications/mark-all-read}">
-            <i class="fas fa-check-double me-1"></i>Mark all as read
+            <i class="fas fa-check-double me-1"></i><span th:text="#{notifications.markAllRead}">Mark all as read</span>
         </button>
     </div>
 
-    <p th:if="${notifications.empty}" class="text-muted">You have no notifications.</p>
+    <p th:if="${notifications.empty}" class="text-muted" th:text="#{notifications.empty}">You have no notifications.</p>
 
     <div th:unless="${notifications.empty}" class="row g-0 border shadow-sm bg-white">
         <!-- Left: notification list -->
@@ -43,20 +43,26 @@
                 </div>
                 <button th:if="${!n.viewed}" type="button"
                         class="btn btn-sm btn-outline-primary mark-read-btn mt-2">
-                    <i class="fas fa-check me-1"></i>Mark as read
+                    <i class="fas fa-check me-1"></i><span th:text="#{notifications.markRead}">Mark as read</span>
                 </button>
             </div>
         </div>
 
         <!-- Right: selected notification. Starts empty; filled in by JS. -->
         <div class="col-12 col-md-8 p-4" id="notificationDetail">
-            <p class="text-muted mb-0">Select a notification to view its details.</p>
+            <p class="text-muted mb-0" th:text="#{notifications.selectPrompt}">Select a notification to view its details.</p>
         </div>
     </div>
 
-    <script>
+    <script th:inline="javascript">
         document.addEventListener('DOMContentLoaded', function () {
-            console.log('[notifications] script loaded');
+            const I18N = {
+                goToPost: /*[[#{notifications.goToPost}]]*/ 'Go to post',
+                markRead: /*[[#{notifications.markRead}]]*/ 'Mark as read',
+                errMarkRead: /*[[#{notifications.errMarkRead}]]*/ 'Could not mark this notification as read. Please try again.',
+                errOpen: /*[[#{notifications.errOpen}]]*/ 'Could not open this notification. Please try again.',
+                errMarkAll: /*[[#{notifications.errMarkAll}]]*/ 'Could not mark all notifications as read. Please try again.'
+            };
 
             var csrfMeta = document.querySelector('meta[name="_csrf"]');
             var csrfHeaderMeta = document.querySelector('meta[name="_csrf_header"]');
@@ -67,17 +73,13 @@
             var markAllBtn = document.getElementById('markAllReadBtn');
             var selectedItem = null;
 
-            console.log('[notifications] found', items.length, 'notification items; markAllBtn present:', !!markAllBtn);
-
             function request(url, method) {
-                console.log('[notifications]', method, url);
                 var headers = {};
                 if (csrfToken && csrfHeader) {
                     headers[csrfHeader] = csrfToken;
                 }
                 return fetch(url, { method: method, headers: headers })
                     .then(function (res) {
-                        console.log('[notifications] response status', res.status, 'for', url);
                         if (!res.ok) {
                             throw new Error('Request to ' + url + ' failed with status ' + res.status);
                         }
@@ -121,7 +123,8 @@
                     var link = document.createElement('a');
                     link.className = 'btn btn-primary-custom btn-sm';
                     link.href = '/' + dto.link;
-                    link.innerHTML = '<i class="fas fa-arrow-right me-1"></i>Go to post';
+                    link.innerHTML = '<i class="fas fa-arrow-right me-1"></i>';
+                    link.appendChild(document.createTextNode(I18N.goToPost));
 
                     linkWrap.appendChild(link);
                     detail.appendChild(linkWrap);
@@ -134,7 +137,8 @@
                     var markBtn = document.createElement('button');
                     markBtn.type = 'button';
                     markBtn.className = 'btn btn-sm btn-outline-primary';
-                    markBtn.innerHTML = '<i class="fas fa-check me-1"></i>Mark as read';
+                    markBtn.innerHTML = '<i class="fas fa-check me-1"></i>';
+                    markBtn.appendChild(document.createTextNode(I18N.markRead));
                     markBtn.addEventListener('click', function () {
                         markAsRead(sourceItem);
                     });
@@ -144,9 +148,6 @@
                 }
             }
 
-            // Non-selected ("resting") styling, driven entirely by the
-            // item's current read state. This is the single place that
-            // decides what an unselected item should look like.
             function applyRestingStyle(item) {
                 item.classList.remove('bg-primary-custom', 'text-white', 'fw-semibold', 'text-dark', 'text-muted');
                 if (item.dataset.read === 'true') {
@@ -162,7 +163,6 @@
                 }
             }
 
-            // Selected styling is always the same regardless of read state.
             function applySelectedStyle(item) {
                 item.classList.remove('fw-semibold', 'text-dark', 'text-muted');
                 item.classList.add('bg-primary-custom', 'text-white');
@@ -205,9 +205,8 @@
                             renderDetail(dto, item);
                         }
                     })
-                    .catch(function (err) {
-                        console.error('[notifications] mark-read failed', err);
-                        showError('Could not mark this notification as read. Please try again.');
+                    .catch(function () {
+                        showError(I18N.errMarkRead);
                     });
             }
 
@@ -217,15 +216,13 @@
                         return;
                     }
 
-                    console.log('[notifications] clicked item', item.dataset.getUrl);
                     request(item.dataset.getUrl, 'GET')
                         .then(function (dto) {
                             selectItem(item);
                             renderDetail(dto, item);
                         })
-                        .catch(function (err) {
-                            console.error('[notifications] fetch failed', err);
-                            showError('Could not open this notification. Please try again.');
+                        .catch(function () {
+                            showError(I18N.errOpen);
                         });
                 });
 
@@ -240,7 +237,6 @@
 
             if (markAllBtn) {
                 markAllBtn.addEventListener('click', function () {
-                    console.log('[notifications] clicked mark-all');
                     request(markAllBtn.dataset.url, 'POST')
                         .then(function () {
                             items.forEach(function (item) {
@@ -263,9 +259,8 @@
                                 }
                             }
                         })
-                        .catch(function (err) {
-                            console.error('[notifications] mark-all-read failed', err);
-                            showError('Could not mark all notifications as read. Please try again.');
+                        .catch(function () {
+                            showError(I18N.errMarkAll);
                         });
                 });
             }

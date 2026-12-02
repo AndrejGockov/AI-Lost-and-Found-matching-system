@@ -9,6 +9,7 @@ import mk.finki.ukim.lost_and_found.model.dto.DisplayMessageResponseDto;
 import mk.finki.ukim.lost_and_found.service.application.MessageApplicationService;
 import mk.finki.ukim.lost_and_found.service.domain.MessageService;
 import mk.finki.ukim.lost_and_found.service.domain.UserService;
+import mk.finki.ukim.lost_and_found.util.ImageTypeDetector;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -85,12 +86,7 @@ public class MessageApplicationServiceImpl implements MessageApplicationService 
     public Optional<DisplayMessageAttachmentResponseDto> findAttachmentById(String attachmentId, User user) {
         return messageService.findAttachmentById(attachmentId, user).map(a -> {
             byte[] bytes = a.getAttachmentBytes();
-            String contentType;
-            try {
-                contentType = URLConnection.guessContentTypeFromStream(new ByteArrayInputStream(bytes));
-            } catch (IOException e) {
-                contentType = null;
-            }
+            String contentType = ImageTypeDetector.detect(bytes);
             return new DisplayMessageAttachmentResponseDto(
                     a.getId(), bytes, contentType != null ? contentType : "application/octet-stream");
         });

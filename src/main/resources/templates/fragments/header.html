@@ -18,29 +18,29 @@
     <!-- Brand / Logo Endpoint -->
     <a class="nav-link d-flex align-items-center gap-2 text-white text-decoration-none" href="/">
         <img src="/FINKI-logo.png" alt="" id="logo-image" style="width: 25px;"/>
-        <span>ФИНКИ Изгубено Најдено</span>
+        <span th:text="#{header.brand}">ФИНКИ Изгубено Најдено</span>
     </a>
 
-    <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar" aria-controls="offcanvasNavbar" aria-label="Toggle navigation">
+    <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar" aria-controls="offcanvasNavbar" th:aria-label="#{header.toggleNav}">
         <span class="navbar-toggler-icon"></span>
     </button>
 
     <div class="offcanvas offcanvas-end bg-dark text-white" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel">
         <div class="offcanvas-header">
-            <h5 class="offcanvas-title" id="offcanvasNavbarLabel">Навигација</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            <h5 class="offcanvas-title" id="offcanvasNavbarLabel" th:text="#{header.navTitle}">Навигација</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" th:aria-label="#{common.close}"></button>
         </div>
         <div class="offcanvas-body align-items-center">
             <!-- Nav Links -->
             <ul class="navbar-nav me-auto mb-2 mb-lg-0 align-items-lg-center">
                 <li class="nav-item">
-                    <a href="/my-reports" class="nav-link">Мои Пријави</a>
+                    <a href="/my-reports" class="nav-link" th:text="#{nav.myReports}">Мои Пријави</a>
                 </li>
                 <li class="nav-item">
-                    <a href="/lost-items" class="nav-link">Изгубено</a>
+                    <a href="/lost-items" class="nav-link" th:text="#{nav.lost}">Изгубено</a>
                 </li>
                 <li class="nav-item">
-                    <a href="/found-items" class="nav-link">Најдено</a>
+                    <a href="/found-items" class="nav-link" th:text="#{nav.found}">Најдено</a>
                 </li>
             </ul>
 
@@ -48,22 +48,10 @@
             <ul class="navbar-nav align-items-lg-center">
                 <th:block th:if="${#authentication.getPrincipal() == 'anonymousUser'}">
                     <li class="nav-item">
-                        <a class="nav-link" href="/my-reports">Најави се</a>
+                        <a class="nav-link" href="/my-reports" th:text="#{nav.login}">Најави се</a>
                     </li>
                 </th:block>
                 <th:block sec:authorize="isAuthenticated()">
-<!--                    <li class="nav-item">-->
-<!--                        <a href="/notifications" class="nav-link text-white px-2" title="Известувања">-->
-<!--                            <i class="bi bi-bell-fill fs-5"></i>-->
-<!--                        </a>-->
-<!--                    </li>-->
-<!--                    &lt;!&ndash; Message Icon &ndash;&gt;-->
-<!--                    <li class="nav-item">-->
-<!--                        <a href="/messages" class="nav-link text-white px-2" title="Пораки">-->
-<!--                            <i class="bi bi-chat-fill fs-5"></i>-->
-<!--                        </a>-->
-<!--                    </li>-->
-
                     <li class="nav-item">
                         <a href="#" class="nav-link text-info" id="username" sec:authentication="name"></a>
                     </li>
