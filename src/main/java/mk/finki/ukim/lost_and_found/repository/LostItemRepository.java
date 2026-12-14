@@ -18,6 +18,8 @@ public interface LostItemRepository extends JpaSpecificationRepository<LostItem,
     @EntityGraph(attributePaths = "poster")
     List<LostItem> findAllByStatus(ItemStatus status);
 
+    List<LostItem> findAllByEmbeddingIsNullAndStatus(ItemStatus status);
+
     @EntityGraph(attributePaths = "poster")
     List<LostItem> findAllByPoster(User poster);
 }

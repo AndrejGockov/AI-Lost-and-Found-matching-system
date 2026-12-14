@@ -1,17 +1,17 @@
 package mk.finki.ukim.lost_and_found.service.domain;
 
 import mk.finki.ukim.lost_and_found.model.domain.LostItem;
-import mk.finki.ukim.lost_and_found.model.domain.LostItemImage;
 import mk.finki.ukim.lost_and_found.model.domain.User;
 import mk.finki.ukim.lost_and_found.model.enums.ItemStatus;
 import org.springframework.data.domain.Page;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
 public interface LostItemService {
     List<LostItem> findAll(ItemStatus status);
+
+    List<LostItem> findAllWithEmptyEmbeddingsAndStatus(ItemStatus status);
 
     List<LostItem> findAllByUser(User user);
 

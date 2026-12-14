@@ -35,6 +35,11 @@ public class LostItemServiceImpl implements LostItemService {
     }
 
     @Override
+    public List<LostItem> findAllWithEmptyEmbeddingsAndStatus(ItemStatus status) {
+        return lostItemRepository.findAllByEmbeddingIsNullAndStatus(status);
+    }
+
+    @Override
     public List<LostItem> findAllByUser(User user) {
         return lostItemRepository.findAllByPoster(user);
     }

@@ -12,6 +12,8 @@ public interface FoundItemService {
 
     List<FoundItem> findAll(ItemStatus status);
 
+    List<FoundItem> findAllWithEmptyEmbeddingsAndStatus(ItemStatus status);
+
     List<FoundItem> findAllByUser(User user);
 
     Optional<FoundItem> findById(String id);

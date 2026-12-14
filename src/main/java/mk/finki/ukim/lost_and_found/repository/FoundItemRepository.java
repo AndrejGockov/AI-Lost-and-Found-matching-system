@@ -18,6 +18,8 @@ public interface FoundItemRepository extends JpaSpecificationRepository<FoundIte
     @EntityGraph(attributePaths = {"poster", "holder"})
     List<FoundItem> findAllByStatus(ItemStatus status);
 
+    List<FoundItem> findAllByEmbeddingIsNullAndStatus(ItemStatus status);
+
     @EntityGraph(attributePaths = {"poster", "holder"})
     List<FoundItem> findAllByHolder(User holder);
 

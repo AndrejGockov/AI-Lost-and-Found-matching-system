@@ -37,6 +37,11 @@ public class FoundItemServiceImpl implements FoundItemService {
         return foundItemRepository.findAllByStatus(status);
     }
 
+    @Override
+    public List<FoundItem> findAllWithEmptyEmbeddingsAndStatus(ItemStatus status) {
+        return foundItemRepository.findAllByEmbeddingIsNullAndStatus(status);
+    }
+
     // Refers to the current holder, not poster
     @Override
     public List<FoundItem> findAllByUser(User user) {
