@@ -5,6 +5,7 @@ import mk.finki.ukim.lost_and_found.model.domain.FoundItem;
 import mk.finki.ukim.lost_and_found.model.domain.LostItem;
 import mk.finki.ukim.lost_and_found.model.enums.ItemStatus;
 import mk.finki.ukim.lost_and_found.service.domain.FoundItemService;
+import mk.finki.ukim.lost_and_found.service.domain.GoogleTranslateService;
 import mk.finki.ukim.lost_and_found.service.domain.LostItemService;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -17,6 +18,7 @@ import java.util.List;
 public class ItemSchedulerService {
     private final LostItemService lostItemService;
     private final FoundItemService foundItemService;
+    private final GoogleTranslateService googleTranslateService;
 
 //    10 seconds, uncomment for testing
     @Scheduled(cron = "*/10 * * * * *")
@@ -30,14 +32,17 @@ public class ItemSchedulerService {
         System.out.println("Lost Items:\n");
 
         for(LostItem item : unresolvedLostItems){
-            System.out.println("Title: " + item.getTitle() + "\nDescription:\n" + item.getDescription() + "\nStatus: " + item.getStatus() + "\n");
+//            System.out.println("Title: " + item.getTitle() + "\nDescription:\n" + item.getDescription() + "\nStatus: " + item.getStatus() + "\n");
+            System.out.println(googleTranslateService.translateTextForEmbedding(item.getTitle()));
+            System.out.println(googleTranslateService.translateTextForEmbedding(item.getDescription()));
+            System.out.println(googleTranslateService.translateTextForEmbedding(item.getLocationLost()));
         }
 
-        System.out.println("\n------------------\n");
-        System.out.println("Found Items:\n");
-
-        for(FoundItem item : unresolvedFoundItems){
-            System.out.println("Title: " + item.getTitle() + "\nDescription:\n" + item.getDescription() + "\nStatus: " + item.getStatus() + "\n");
-        }
+//        System.out.println("\n------------------\n");
+//        System.out.println("Found Items:\n");
+//
+//        for(FoundItem item : unresolvedFoundItems){
+//            System.out.println("Title: " + item.getTitle() + "\nDescription:\n" + item.getDescription() + "\nStatus: " + item.getStatus() + "\n");
+//        }
     }
 }
