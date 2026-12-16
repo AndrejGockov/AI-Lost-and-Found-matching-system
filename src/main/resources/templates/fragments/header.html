@@ -46,6 +46,23 @@
 
             <!-- Username -->
             <ul class="navbar-nav align-items-lg-center">
+                <!-- Language Toggle -->
+                <div class="lang-switch ms-auto me-3" th:with="targetLang=${#locale.language == 'mk' ? 'en' : 'mk'}">
+                    <a th:href="@{''(lang=${targetLang})}"
+                       class="lang-toggle"
+                       th:classappend="${#locale.language == 'en'} ? ' lang-toggle--en'"
+                       th:attr="data-lang=${#locale.language}"
+                       aria-label="Промени јазик">
+
+                        <span class="lang" th:classappend="${#locale.language == 'mk'} ? ' lang--active'">MK</span>
+
+                        <span class="lang-toggle__track" aria-hidden="true">
+                            <span class="lang-toggle__thumb"></span>
+                        </span>
+
+                        <span class="lang" th:classappend="${#locale.language == 'en'} ? ' lang--active'">EN</span>
+                    </a>
+                </div>
                 <th:block th:if="${#authentication.getPrincipal() == 'anonymousUser'}">
                     <li class="nav-item">
                         <a class="nav-link" href="/my-reports" th:text="#{nav.login}">Најави се</a>
