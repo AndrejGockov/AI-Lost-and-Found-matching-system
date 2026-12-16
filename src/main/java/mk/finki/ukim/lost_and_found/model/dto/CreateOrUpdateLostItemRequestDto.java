@@ -3,6 +3,8 @@ package mk.finki.ukim.lost_and_found.model.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PastOrPresent;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import mk.finki.ukim.lost_and_found.model.domain.LostItem;
@@ -17,7 +19,7 @@ public record CreateOrUpdateLostItemRequestDto(
         @NotBlank
         String description,
         @PastOrPresent
-        Instant dateLost,
+        LocalDate dateLost,
         String locationLost,
         List<MultipartFile> images,
         List<String> deleteImageIds
@@ -29,7 +31,9 @@ public record CreateOrUpdateLostItemRequestDto(
         item.setPoster(poster);
         item.setTitle(title);
         item.setDescription(description);
-        item.setDateLost(dateLost);
+        item.setDateLost(dateLost != null
+                ? dateLost.atStartOfDay(ZoneId.systemDefault()).toInstant()
+                : null);
         item.setLocationLost(locationLost);
         item.setDeleteImageIds(deleteImageIds != null ? deleteImageIds : new ArrayList<>());
 

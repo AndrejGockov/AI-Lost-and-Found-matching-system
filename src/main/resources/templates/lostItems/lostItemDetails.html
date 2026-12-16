@@ -60,7 +60,7 @@
                 <div class="mt-3">
                     <p class="mb-2" th:if="${item.dateLost != null}">
                         <strong><i class="fas fa-calendar-alt text-primary-custom me-2"></i><span th:text="#{details.dateLost}">Date lost</span>:</strong>
-                        <span th:text="${#temporals.format(item.dateLost, 'dd.MM.yyyy HH:mm')}"></span>
+                        <span th:text="${#temporals.format(item.dateLost, 'dd.MM.yyyy')}"></span>
                     </p>
                     <p class="mb-2" th:if="${item.locationLost != null}">
                         <strong><i class="fas fa-map-marker-alt text-primary-custom me-2"></i><span th:text="#{details.location}">Location</span>:</strong>

@@ -5,6 +5,8 @@ import jakarta.validation.constraints.PastOrPresent;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import mk.finki.ukim.lost_and_found.model.domain.FoundItem;
@@ -21,7 +23,7 @@ public record CreateOrUpdateFoundItemRequestDto(
         @NotBlank
         String description,
         @PastOrPresent
-        Instant dateFound,
+        LocalDate dateFound,
         String locationFound,
         boolean identifiable,
         List<MultipartFile> images,
@@ -34,7 +36,9 @@ public record CreateOrUpdateFoundItemRequestDto(
         item.setHolder(holder);
         item.setTitle(title);
         item.setDescription(description);
-        item.setDateFound(dateFound);
+        item.setDateFound(dateFound != null
+                ? dateFound.atStartOfDay(ZoneId.systemDefault()).toInstant()
+                : null);
         item.setLocationFound(locationFound);
         item.setIdentifiable(identifiable);
         item.setDeleteImageIds(deleteImageIds != null ? deleteImageIds : new ArrayList<>());

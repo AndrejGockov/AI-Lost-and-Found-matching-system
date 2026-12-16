@@ -151,7 +151,7 @@ public class FoundItemController {
 
         if (itemDto.dateFound() != null) {
             String formattedDate = LocalDateTime.ofInstant(itemDto.dateFound(), ZoneId.systemDefault())
-                    .format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"));
+                    .format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
             model.addAttribute("dateFoundValue", formattedDate);
         }
 
