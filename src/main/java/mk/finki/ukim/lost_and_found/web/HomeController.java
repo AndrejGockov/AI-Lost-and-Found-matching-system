@@ -19,6 +19,12 @@ public class HomeController {
     private final MyItemsApplicationService myItemsApplicationService;
     private final UserService userService;
 
+    @GetMapping
+    public String home(Principal principal,
+                                Model model) {
+        return "redirect:/my-reports";
+    }
+
     @GetMapping("/my-reports")
     public String myReportsPage(@RequestParam(required = false) String title,
                                 @RequestParam(required = false) ItemStatus status,

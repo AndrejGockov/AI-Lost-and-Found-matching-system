@@ -127,16 +127,34 @@
 
         let dataTransfer = new DataTransfer();
         const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
+        const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // keep in sync with LostItemServiceImpl.MAX_IMAGE_BYTES
+        const MAX_IMAGES = 9; // keep in sync with LostItemServiceImpl.MAX_IMAGES
+
+        function existingImageCount() {
+            return previewContainer.querySelectorAll('.image-card').length;
+        }
 
         imageInput.addEventListener('change', function(e) {
             const files = e.target.files;
-            let invalidFiles = [];
+            let invalidTypeFiles = [];
+            let invalidSizeFiles = [];
+            let skippedCountFiles = [];
 
             for (let i = 0; i < files.length; i++) {
                 const file = files[i];
 
                 if (!allowedTypes.includes(file.type)) {
-                    invalidFiles.push(file.name);
+                    invalidTypeFiles.push(file.name);
+                    continue;
+                }
+
+                if (file.size > MAX_IMAGE_BYTES) {
+                    invalidSizeFiles.push(file.name);
+                    continue;
+                }
+
+                if (existingImageCount() + dataTransfer.items.length >= MAX_IMAGES) {
+                    skippedCountFiles.push(file.name);
                     continue;
                 }
 
@@ -178,8 +196,20 @@
                 reader.readAsDataURL(file);
             }
 
-            if (invalidFiles.length > 0) {
-                clientError.textContent = `${unsupportedFilesPrefix}${invalidFiles.join(', ')}${unsupportedFilesSuffix}`;
+            const messages = [];
+            if (invalidTypeFiles.length > 0) {
+                messages.push(`${unsupportedFilesPrefix}${invalidTypeFiles.join(', ')}${unsupportedFilesSuffix}`);
+            }
+            if (invalidSizeFiles.length > 0) {
+                const maxMb = MAX_IMAGE_BYTES / (1024 * 1024);
+                messages.push(`The following exceeds the ${maxMb} MB limit: ${invalidSizeFiles.join(', ')}.`);
+            }
+            if (skippedCountFiles.length > 0) {
+                messages.push(`Only up to ${MAX_IMAGES} images are allowed; the following file(s) were not added: ${skippedCountFiles.join(', ')}.`);
+            }
+
+            if (messages.length > 0) {
+                clientError.textContent = messages.join(' ');
                 clientError.style.display = 'block';
             } else {
                 clientError.textContent = '';
