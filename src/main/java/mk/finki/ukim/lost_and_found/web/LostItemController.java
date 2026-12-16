@@ -6,6 +6,7 @@ import mk.finki.ukim.lost_and_found.model.domain.User;
 import mk.finki.ukim.lost_and_found.model.dto.CreateOrUpdateLostItemRequestDto;
 import mk.finki.ukim.lost_and_found.model.dto.DisplayLostItemResponseDto;
 import mk.finki.ukim.lost_and_found.model.enums.ItemStatus;
+import mk.finki.ukim.lost_and_found.model.exceptions.CanOnlyModifyUnresolvedItemsException;
 import mk.finki.ukim.lost_and_found.model.exceptions.LostItemNotFoundException;
 import mk.finki.ukim.lost_and_found.service.application.LostItemApplicationService;
 import mk.finki.ukim.lost_and_found.service.domain.UserService;
@@ -84,9 +85,16 @@ public class LostItemController {
 
     @GetMapping("/edit/{id}")
     public String editLostItem(@PathVariable String id,
-                               Model model){
+                               Model model,
+                               RedirectAttributes redirectAttributes){
         DisplayLostItemResponseDto itemDto = lostItemApplicationService.findById(id)
                 .orElseThrow(() -> new LostItemNotFoundException(id));
+
+        // Only unresolved items can be edited
+        if (!itemDto.status().equals(ItemStatus.UNRESOLVED)) {
+            throw new CanOnlyModifyUnresolvedItemsException();
+        }
+
         model.addAttribute("item", itemDto);
 
         if (itemDto.dateLost() != null) {

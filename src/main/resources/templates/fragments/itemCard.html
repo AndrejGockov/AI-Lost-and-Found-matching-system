@@ -73,8 +73,15 @@
 
     <div class="card-footer bg-transparent d-flex flex-wrap gap-2">
         <a th:href="@{|${basePath}/${item.id}|}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye me-1"></i><span th:text="#{card.view}">View</span></a>
+
+        <!-- Edit is only clickable while the item is UNRESOLVED; otherwise it's visually and functionally disabled -->
         <a th:if="${canEdit}"
-           th:href="@{|${basePath}/edit/${item.id}|}"
-           class="btn btn-sm btn-primary-custom"><i class="bi bi-pencil me-1"></i><span th:text="#{card.edit}">Edit</span></a>
+           th:href="${item.status.name() == 'UNRESOLVED'} ? @{|${basePath}/edit/${item.id}|} : null"
+           class="btn btn-sm btn-primary-custom"
+           th:classappend="${item.status.name() != 'UNRESOLVED'} ? 'disabled pe-none opacity-50' : ''"
+           th:attr="aria-disabled=${item.status.name() != 'UNRESOLVED'}"
+           tabindex="0">
+            <i class="bi bi-pencil me-1"></i><span th:text="#{card.edit}">Edit</span>
+        </a>
     </div>
 </div>

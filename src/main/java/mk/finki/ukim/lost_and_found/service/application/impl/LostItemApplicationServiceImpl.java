@@ -7,6 +7,7 @@ import mk.finki.ukim.lost_and_found.model.domain.User;
 import mk.finki.ukim.lost_and_found.model.dto.CreateOrUpdateLostItemRequestDto;
 import mk.finki.ukim.lost_and_found.model.dto.DisplayLostItemResponseDto;
 import mk.finki.ukim.lost_and_found.model.enums.ItemStatus;
+import mk.finki.ukim.lost_and_found.model.exceptions.CanOnlyModifyUnresolvedItemsException;
 import mk.finki.ukim.lost_and_found.model.exceptions.LostItemNotFoundException;
 import mk.finki.ukim.lost_and_found.model.exceptions.OnlyPosterCanModifyPostException;
 import mk.finki.ukim.lost_and_found.service.application.LostItemApplicationService;
@@ -59,6 +60,11 @@ public class LostItemApplicationServiceImpl implements LostItemApplicationServic
 
         if (!existing.getPoster().getId().equals(user.getId())) {
             throw new OnlyPosterCanModifyPostException();
+        }
+
+        // Only unresolved items can be edited
+        if (!existing.getStatus().equals(ItemStatus.UNRESOLVED)) {
+            throw new CanOnlyModifyUnresolvedItemsException();
         }
 
         return DisplayLostItemResponseDto.from(

@@ -7,6 +7,7 @@ import mk.finki.ukim.lost_and_found.model.domain.User;
 import mk.finki.ukim.lost_and_found.model.dto.CreateOrUpdateFoundItemRequestDto;
 import mk.finki.ukim.lost_and_found.model.dto.DisplayFoundItemResponseDto;
 import mk.finki.ukim.lost_and_found.model.enums.ItemStatus;
+import mk.finki.ukim.lost_and_found.model.exceptions.CanOnlyModifyUnresolvedItemsException;
 import mk.finki.ukim.lost_and_found.model.exceptions.FoundItemNotFoundException;
 import mk.finki.ukim.lost_and_found.model.exceptions.OnlyHolderCanModifyPostException;
 import mk.finki.ukim.lost_and_found.service.application.FoundItemApplicationService;
@@ -66,6 +67,11 @@ public class FoundItemApplicationServiceImpl implements FoundItemApplicationServ
 
         if (!existing.getHolder().getId().equals(user.getId())) {
             throw new OnlyHolderCanModifyPostException();
+        }
+
+        // Only unresolved items can be edited
+        if (!existing.getStatus().equals(ItemStatus.UNRESOLVED)) {
+            throw new CanOnlyModifyUnresolvedItemsException();
         }
 
         User holder = userService.findByUsername(requestDto.holderId());

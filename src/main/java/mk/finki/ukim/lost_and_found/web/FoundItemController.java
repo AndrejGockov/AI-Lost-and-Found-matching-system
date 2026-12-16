@@ -10,6 +10,7 @@ import mk.finki.ukim.lost_and_found.model.domain.User;
 import mk.finki.ukim.lost_and_found.model.dto.CreateOrUpdateFoundItemRequestDto;
 import mk.finki.ukim.lost_and_found.model.dto.DisplayFoundItemResponseDto;
 import mk.finki.ukim.lost_and_found.model.enums.ItemStatus;
+import mk.finki.ukim.lost_and_found.model.exceptions.CanOnlyModifyUnresolvedItemsException;
 import mk.finki.ukim.lost_and_found.model.exceptions.FoundItemNotFoundException;
 import mk.finki.ukim.lost_and_found.model.exceptions.InvalidUsernameException;
 import mk.finki.ukim.lost_and_found.service.application.FoundItemApplicationService;
@@ -74,7 +75,6 @@ public class FoundItemController {
                     .orElseThrow(() -> new FoundItemNotFoundException(id)));
         }
 
-        // Displays b
         model.addAttribute("pendingTransfer",
                 transferFoundItemApplicationService.findPendingTransfer(id, user).orElse(null));
 
@@ -141,9 +141,16 @@ public class FoundItemController {
     @GetMapping("/edit/{id}")
     public String editFoundItem(@PathVariable String id,
                                 Principal principal,
-                                Model model) {
+                                Model model,
+                                RedirectAttributes redirectAttributes) {
         DisplayFoundItemResponseDto itemDto = foundItemApplicationService.findById(id)
                 .orElseThrow(() -> new FoundItemNotFoundException(id));
+
+        // Only unresolved items can be edited
+        if (!itemDto.status().equals(ItemStatus.UNRESOLVED)) {
+            throw new CanOnlyModifyUnresolvedItemsException();
+        }
+
         model.addAttribute("item", itemDto);
 
         User user = userService.findByUsername(principal.getName());
