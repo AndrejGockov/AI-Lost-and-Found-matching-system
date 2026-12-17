@@ -62,7 +62,7 @@
         <div class="mt-auto pt-2 d-flex flex-column gap-2">
             <div th:if="${showStatus}" class="small text-muted d-flex align-items-center gap-1">
                 <span th:text="#{card.status}">Status</span>:
-                <span th:text="${item.status.displayName}"
+                <span th:text="#{${'status.' + item.status.name()}}"
                       th:classappend="${item.status.name() == 'PERMANENTLY_LOST'} ? 'badge-relative badge-relative-danger' : (${item.status.name() == 'UNRESOLVED'} ? 'badge-relative badge-relative-tomorrow' : 'badge-relative badge-relative-soon')">Status</span>
             </div>
             <p th:if="${hasImages != null and hasImages and (images == null or images.empty)}" class="mb-0 small">
