@@ -37,7 +37,7 @@
                 </div>
                 <span class="badge"
                       th:classappend="${t.accepted == null} ? 'bg-warning text-dark' : (${t.accepted == true} ? 'bg-success' : 'bg-danger')"
-                      th:text="${t.accepted == null ? #{history.pending} : (t.accepted == true ? #{history.accepted} : #{history.declined})}">
+                      th:text="${t.accepted == null ? #messages.msg('history.pending') : (t.accepted ? #messages.msg('history.accepted') : #messages.msg('history.declined'))}">
                 </span>
             </div>
             <div class="small text-muted mt-1">
