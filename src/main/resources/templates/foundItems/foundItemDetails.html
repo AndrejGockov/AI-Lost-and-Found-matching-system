@@ -10,7 +10,9 @@
 <div layout:fragment="content" class="container mt-4 mb-5">
     <!-- Back button -->
     <div class="mb-3">
-        <a th:href="@{/found-items}" class="btn btn-outline-secondary btn-sm">
+        <a th:href="@{/found-items}"
+           onclick="if (window.history.length > 1) { event.preventDefault(); window.history.back(); }"
+           class="btn btn-outline-secondary btn-sm">
             <i class="fas fa-arrow-left me-1"></i><span th:text="#{common.back}">Back</span>
         </a>
     </div>
@@ -23,7 +25,7 @@
         </div>
         <!-- Display status only if user is NOT a student, OR if the student IS the current holder -->
         <div th:if="${user.role.name() != 'STUDENT' or item.holderId == user.id}">
-            <span th:text="${item.status.displayName != null ? item.status.displayName : item.status}"
+            <span th:text="#{${'status.' + item.status.name()}}"
                   th:class="'badge-relative ' + (${item.status.name() == 'PERMANENTLY_LOST'} ? 'badge-relative-danger' : (${item.status.name() == 'UNRESOLVED'} ? 'badge-relative-tomorrow' : 'badge-relative-soon'))">
             </span>
         </div>
