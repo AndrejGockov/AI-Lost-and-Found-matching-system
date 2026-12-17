@@ -33,4 +33,6 @@ public interface FoundItemService {
 
     // Employees filtering
     Page<FoundItem> findPage(String title, String posterName, ItemStatus status, Boolean identifiable, int pageNum, int pageSize);
+
+    void updateEmbedding(String id, double[] embedding);
 }

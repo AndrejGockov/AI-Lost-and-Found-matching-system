@@ -20,6 +20,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -185,5 +186,10 @@ public class FoundItemServiceImpl implements FoundItemService {
 //                        "Only photos are allowed as images (JPEG, PNG, GIF or WebP)");
             }
         }
+    }
+    @Override
+    @Transactional
+    public void updateEmbedding(String id, double[] embedding) {
+        foundItemRepository.updateEmbedding(id, embedding);
     }
 }

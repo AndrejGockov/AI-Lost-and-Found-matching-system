@@ -5,6 +5,9 @@ import mk.finki.ukim.lost_and_found.model.domain.User;
 import mk.finki.ukim.lost_and_found.model.enums.ItemStatus;
 import mk.finki.ukim.lost_and_found.repository.specifications.JpaSpecificationRepository;
 import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -22,4 +25,9 @@ public interface LostItemRepository extends JpaSpecificationRepository<LostItem,
 
     @EntityGraph(attributePaths = "poster")
     List<LostItem> findAllByPoster(User poster);
+
+    @Modifying
+    @Query("UPDATE LostItem li SET li.embedding = :embedding WHERE li.id = :id")
+    void updateEmbedding(@Param("id") String id, @Param("embedding") double[] embedding);
+
 }

@@ -29,4 +29,6 @@ public interface LostItemService {
     Page<LostItem> findPage(String title, int pageNum, int pageSize);
 
     Page<LostItem> findPage(String title, String posterName, ItemStatus status, int pageNum, int pageSize);
+
+    void updateEmbedding(String id, double[] embedding);
 }

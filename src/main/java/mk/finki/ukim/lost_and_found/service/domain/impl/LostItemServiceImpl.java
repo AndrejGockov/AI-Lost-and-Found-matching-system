@@ -168,4 +168,10 @@ public class LostItemServiceImpl implements LostItemService {
             }
         }
     }
+
+    @Override
+    @Transactional
+    public void updateEmbedding(String id, double[] embedding) {
+        lostItemRepository.updateEmbedding(id, embedding);
+    }
 }
