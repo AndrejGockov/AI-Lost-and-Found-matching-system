@@ -30,4 +30,6 @@ public interface LostItemRepository extends JpaSpecificationRepository<LostItem,
     @Query("UPDATE LostItem li SET li.embedding = :embedding WHERE li.id = :id")
     void updateEmbedding(@Param("id") String id, @Param("embedding") double[] embedding);
 
+    List<LostItem> findAllByStatusAndPoster_IdNot(ItemStatus status, String posterId);
+
 }

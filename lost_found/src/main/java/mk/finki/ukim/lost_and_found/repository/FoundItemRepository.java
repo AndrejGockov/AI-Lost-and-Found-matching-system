@@ -30,5 +30,6 @@ public interface FoundItemRepository extends JpaSpecificationRepository<FoundIte
     @Query("UPDATE FoundItem fi SET fi.embedding = :embedding WHERE fi.id = :id")
     void updateEmbedding(@Param("id") String id, @Param("embedding") double[] embedding);
 
+    List<FoundItem> findAllByStatusAndPoster_IdNotAndHolder_IdNot(ItemStatus status, String posterId, String holderId);
 
 }

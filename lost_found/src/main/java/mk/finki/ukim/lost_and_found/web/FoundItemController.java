@@ -22,14 +22,17 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import mk.finki.ukim.lost_and_found.service.application.ItemMatchApplicationService;
 
 @AllArgsConstructor
 @Controller
 @RequestMapping({"/found-items"})
 public class FoundItemController {
+    private static final int MATCH_LIMIT = 5;
     private final FoundItemApplicationService foundItemApplicationService;
     private final TransferFoundItemApplicationService transferFoundItemApplicationService;
     private final UserService userService;
+    private final ItemMatchApplicationService itemMatchApplicationService;
 
     @GetMapping
     public String getFoundItemsPage(@RequestParam(required = false) String title,
@@ -77,6 +80,12 @@ public class FoundItemController {
 
         model.addAttribute("pendingTransfer",
                 transferFoundItemApplicationService.findPendingTransfer(id, user).orElse(null));
+
+
+        if (isHolder) {
+            model.addAttribute("matches",
+                    itemMatchApplicationService.findLostMatchesForFoundItem(id, user, MATCH_LIMIT));
+        }
 
         // Only visible to the current holder
         // query - username searched when transferring item

@@ -199,6 +199,49 @@
             </div>
         </div>
     </div>
+    <!-- Possible matches: lost items -->
+    <div th:if="${matches != null}" class="card shadow-sm mb-4 border" style="transform: none !important; box-shadow: 0 .125rem .25rem rgba(0,0,0,.075) !important; transition: none !important;">
+        <div class="card-body">
+            <h5 class="mb-3"><i class="fas fa-search me-2 text-primary-custom"></i><span th:text="#{matches.lostTitle}">Possible matching lost items</span></h5>
+
+            <p th:if="${matches.empty}" class="text-muted mb-0" th:text="#{matches.none}">No matches found yet.</p>
+
+            <ul th:unless="${matches.empty}" class="list-group">
+                <li class="list-group-item d-flex align-items-center gap-3" th:each="m : ${matches}">
+                    <!-- Thumbnail or placeholder -->
+                    <img th:if="${m.item.images != null and !m.item.images.empty}"
+                         th:src="@{/lost-items/images/{id}(id=${m.item.images[0].id})}"
+                         th:alt="#{lostDetails.imageAlt}"
+                         class="img-thumbnail"
+                         style="width: 64px; height: 64px; object-fit: cover;">
+                    <div th:if="${m.item.images == null or m.item.images.empty}"
+                         class="d-flex align-items-center justify-content-center border rounded text-muted"
+                         style="width: 64px; height: 64px;">
+                        <i class="fas fa-search fs-4"></i>
+                    </div>
+
+                    <div class="flex-grow-1">
+                        <a th:href="@{/lost-items/{id}(id=${m.item.id})}" class="fw-semibold text-decoration-none" th:text="${m.item.title}">Title</a>
+                        <div class="small text-muted" th:if="${m.item.description != null}"
+                             th:text="${#strings.abbreviate(m.item.description, 90)}">Description</div>
+                        <div class="small text-muted">
+                            <span th:if="${m.item.dateLost != null}" class="me-3">
+                                <i class="fas fa-calendar-alt text-primary-custom me-1"></i><span th:text="${#temporals.format(m.item.dateLost, 'dd.MM.yyyy')}"></span>
+                            </span>
+                            <span th:if="${m.item.locationLost != null}">
+                                <i class="fas fa-map-marker-alt text-primary-custom me-1"></i><span th:text="${m.item.locationLost}"></span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <span class="badge-relative badge-relative-soon">
+                        <span th:text="${m.similarityPercent}">0</span>% <span th:text="#{matches.similarity}">match</span>
+                    </span>
+                    <a th:href="@{/lost-items/{id}(id=${m.item.id})}" class="btn btn-sm btn-outline-secondary" th:text="#{matches.view}">View</a>
+                </li>
+            </ul>
+        </div>
+    </div>
 
     <!-- Image Preview Modal -->
     <div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
