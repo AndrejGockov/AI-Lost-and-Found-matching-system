@@ -39,8 +39,39 @@
             <!-- Top Metadata -->
             <div class="row g-3">
                 <div class="col-md-12">
-                    <p class="mb-2"><strong><i class="fas fa-user-check text-primary-custom me-2"></i><span th:text="#{details.currentHolder}">Current holder</span>:</strong> <span th:text="${item.holderName}">Holder Name</span></p>
-                    <p class="mb-2"><strong><i class="fas fa-user text-primary-custom me-2"></i><span th:text="#{details.postedBy}">Posted by</span>:</strong> <span th:text="${item.posterName}">Poster Name</span></p>
+                    <p class="mb-2">
+                        <strong><i class="fas fa-user-check text-primary-custom me-2"></i><span th:text="#{details.currentHolder}">Current holder</span>:</strong>
+                        <span th:text="${item.holderName}">Holder Name</span>
+                        <a class="small"
+                           th:if="${item.holderEmail != null and !#strings.isEmpty(item.holderEmail)}"
+                           th:href="'mailto:' + ${item.holderEmail}"
+                           th:text="${item.holderEmail}"></a>
+                        <a th:href="@{/found-items/{id}/holder-history(id=${item.id})}"
+                           class="text-primary-custom ms-1"
+                           th:title="#{history.title}">
+                            <i class="fas fa-history"></i>
+                        </a>
+                        <a th:if="${item.holderId != null and item.holderId != user.id}"
+                           th:href="@{/messages(userId=${item.holderId})}"
+                           class="text-primary-custom ms-1"
+                           th:title="#{messages.sendMessage}">
+                            <i class="fas fa-comment-dots"></i>
+                        </a>
+                    </p>
+                    <p class="mb-2">
+                        <strong><i class="fas fa-user text-primary-custom me-2"></i><span th:text="#{details.postedBy}">Posted by</span>:</strong>
+                        <span th:text="${item.posterName}">Poster Name</span>
+                        <a class="small"
+                           th:if="${item.posterEmail != null and !#strings.isEmpty(item.posterEmail)}"
+                           th:href="'mailto:' + ${item.posterEmail}"
+                           th:text="${item.posterEmail}"></a>
+                        <a th:if="${item.posterId != null and item.posterId != user.id}"
+                           th:href="@{/messages(userId=${item.posterId})}"
+                           class="text-primary-custom ms-1"
+                           th:title="#{messages.sendMessage}">
+                            <i class="fas fa-comment-dots"></i>
+                        </a>
+                    </p>
                     <p class="mb-2"><strong><i class="fas fa-calendar-alt text-primary-custom me-2"></i><span th:text="#{details.datePosted}">Date posted</span>:</strong> <span th:text="${#temporals.format(item.datePosted, 'dd.MM.yyyy HH:mm')}"></span></p>
                     <p class="mb-2"><strong><i class="fas fa-clock text-primary-custom me-2"></i><span th:text="#{details.lastUpdated}">Last updated</span>:</strong> <span th:text="${#temporals.format(item.lastUpdated, 'dd.MM.yyyy HH:mm')}"></span></p>
                 </div>
@@ -188,13 +219,6 @@
                             </button>
                         </form>
                     </div>
-                </div>
-
-                <div class="d-flex align-items-center justify-content-between mb-3 mt-4">
-                    <h5 class="mb-0"><i class="fas fa-history me-2"></i><span th:text="#{history.title}">Holder history</span></h5>
-                    <a th:href="@{/found-items/{id}/holder-history(id=${item.id})}" class="btn btn-sm btn-outline-secondary" th:text="#{details.viewFullHistory}">
-                        View full history
-                    </a>
                 </div>
             </div>
         </div>

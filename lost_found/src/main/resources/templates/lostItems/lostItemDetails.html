@@ -39,7 +39,20 @@
             <!-- Top Metadata -->
             <div class="row g-3">
                 <div class="col-md-12">
-                    <p class="mb-2"><strong><i class="fas fa-user text-primary-custom me-2"></i><span th:text="#{details.postedBy}">Posted by</span>:</strong> <span th:text="${item.posterName}">Poster Name</span></p>
+                    <p class="mb-2">
+                        <strong><i class="fas fa-user text-primary-custom me-2"></i><span th:text="#{details.postedBy}">Posted by</span>:</strong>
+                        <span th:text="${item.posterName}">Poster Name</span>
+                        <a class="small"
+                           th:if="${item.posterEmail != null and !#strings.isEmpty(item.posterEmail)}"
+                           th:href="'mailto:' + ${item.posterEmail}"
+                           th:text="${item.posterEmail}"></a>
+                        <a th:if="${item.posterId != null and item.posterId != user.id}"
+                           th:href="@{/messages(userId=${item.posterId})}"
+                           class="text-primary-custom ms-1"
+                           th:title="#{messages.sendMessage}">
+                            <i class="fas fa-comment-dots"></i>
+                        </a>
+                    </p>
                     <p class="mb-2" th:if="${item.datePosted != null}">
                         <strong><i class="fas fa-calendar-alt text-primary-custom me-2"></i><span th:text="#{details.datePosted}">Date posted</span>:</strong>
                         <span th:text="${#temporals.format(item.datePosted, 'dd.MM.yyyy HH:mm')}"></span>

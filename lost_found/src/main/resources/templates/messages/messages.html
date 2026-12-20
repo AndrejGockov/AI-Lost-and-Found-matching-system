@@ -440,7 +440,8 @@
             });
 
             loadConversations();
-            const preselect = new URLSearchParams(location.search).get('with');
+            const params = new URLSearchParams(location.search);
+            const preselect = params.get('userId') || params.get('with');
             if (preselect) openConversation(preselect);
             setInterval(() => { loadConversations(); refreshThread(); }, 10000);
         })();
