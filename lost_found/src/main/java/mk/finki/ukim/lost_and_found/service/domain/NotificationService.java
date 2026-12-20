@@ -14,6 +14,8 @@ public interface NotificationService {
 
     List<Notification> markAllAsRead(User user);
 
+    int countUnread(User user);
+
     // Notification types that use the create function:
     // - updated status for lost/found items
     // - accepted/rejected transfer for found items (dobivane odgovor na transfer ponudi)

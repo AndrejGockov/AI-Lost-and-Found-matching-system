@@ -46,6 +46,11 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
+    public int countUnread(User user) {
+        return (int) notificationRepository.countByUserAndViewedFalse(user);
+    }
+
+    @Override
     public Notification create(User user, String text, String link) {
         Notification notification = new Notification();
         notification.setUser(user);

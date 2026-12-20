@@ -186,6 +186,11 @@
             }
 
             function markAsRead(item) {
+                // Only decrement the header badge if this notification was
+                // actually unread before this call (avoids double-decrementing
+                // if something ever calls markAsRead on an already-read item).
+                var wasUnread = item.dataset.read !== 'true';
+
                 request(item.dataset.markUrl, 'POST')
                     .then(function (dto) {
                         item.dataset.read = 'true';
@@ -203,6 +208,10 @@
 
                         if (item === selectedItem) {
                             renderDetail(dto, item);
+                        }
+
+                        if (wasUnread && typeof window.decrementUnreadNotificationBadge === 'function') {
+                            window.decrementUnreadNotificationBadge(1);
                         }
                     })
                     .catch(function () {
@@ -257,6 +266,10 @@
                                 if (detailMarkBtn) {
                                     detailMarkBtn.parentElement.remove();
                                 }
+                            }
+
+                            if (typeof window.updateUnreadNotificationBadge === 'function') {
+                                window.updateUnreadNotificationBadge(0);
                             }
                         })
                         .catch(function () {

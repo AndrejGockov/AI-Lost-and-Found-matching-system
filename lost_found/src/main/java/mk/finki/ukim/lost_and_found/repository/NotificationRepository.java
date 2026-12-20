@@ -15,4 +15,6 @@ public interface NotificationRepository extends JpaSpecificationRepository<Notif
 
     @EntityGraph(attributePaths = "user")
     List<Notification> findAllByUserAndViewedFalse(User user);
+
+    long countByUserAndViewedFalse(User user);
 }

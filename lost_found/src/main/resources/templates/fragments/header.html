@@ -11,6 +11,21 @@
         .navbar-nav {
             text-align: left;
         }
+        .icon-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            padding: 0.25rem 0.6rem;
+        }
+        .icon-link:hover {
+            color: #0dcaf0 !important;
+        }
+        .icon-wrapper {
+            position: relative;
+            display: inline-flex;
+            line-height: 1;
+        }
     </style>
 </head>
 <body>
@@ -69,6 +84,26 @@
                     </li>
                 </th:block>
                 <th:block sec:authorize="isAuthenticated()">
+                    <!-- Notifications icon with unread badge. Initial count/visibility
+                         comes straight from the server (unreadNotificationsCount),
+                         so there's no fetch-then-flash on page load. -->
+                    <li class="nav-item">
+                        <a href="/notifications" class="nav-link icon-link" title="Notifications" aria-label="Notifications">
+                            <span class="icon-wrapper" style="position: relative; display: inline-flex; line-height: 1;">
+                                <i class="fas fa-bell"></i>
+                                <span id="notificationBadge"
+                                      class="notification-badge"
+                                      th:text="${unreadNotificationsCount != null and unreadNotificationsCount > 99} ? '99+' : ${unreadNotificationsCount}"
+                                      th:style="${unreadNotificationsCount != null and unreadNotificationsCount > 0} ? 'display: inline-block; position: absolute; bottom: -3px; right: -7px; min-width: 14px; height: 13px; padding: 0 3px; border-radius: 2px; background-color: #d93025 !important; color: #ffffff !important; font-size: 0.6rem; font-weight: 700; line-height: 13px; text-align: center; box-sizing: border-box; z-index: 2;' : 'display: none;'">0</span>
+                            </span>
+                        </a>
+                    </li>
+                    <!-- Messages icon -->
+                    <li class="nav-item">
+                        <a href="/messages" class="nav-link icon-link" title="Messages" aria-label="Messages">
+                            <i class="fas fa-comment-dots"></i>
+                        </a>
+                    </li>
                     <li class="nav-item">
                         <a href="#" class="nav-link text-info" id="username" sec:authentication="name"></a>
                     </li>
@@ -76,6 +111,38 @@
             </ul>
         </div>
     </div>
+
+    <script>
+        (function () {
+            var badge = document.getElementById('notificationBadge');
+            if (!badge) return; // not authenticated, icon isn't rendered
+
+            var BADGE_STYLE = 'display: inline-block; position: absolute; bottom: -3px; right: -7px; min-width: 14px; height: 13px; padding: 0 3px; border-radius: 2px; background-color: #d93025; color: #ffffff; font-size: 0.6rem; font-weight: 700; line-height: 13px; text-align: center; box-sizing: border-box; z-index: 2;';
+
+            function render(count) {
+                count = Math.max(0, count);
+                if (count > 0) {
+                    badge.textContent = count > 99 ? '99+' : String(count);
+                    badge.setAttribute('style', BADGE_STYLE);
+                } else {
+                    badge.textContent = '0';
+                    badge.style.display = 'none';
+                }
+            }
+
+            window.updateUnreadNotificationBadge = function (count) {
+                render(count);
+            };
+
+            window.decrementUnreadNotificationBadge = function (by) {
+                var current = parseInt(badge.textContent, 10);
+                if (isNaN(current)) {
+                    current = 0;
+                }
+                render(current - (by || 1));
+            };
+        })();
+    </script>
 </header>
 </body>
 </html>
