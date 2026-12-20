@@ -42,8 +42,8 @@
                     <select name="status" class="form-control">
                         <option value="" th:text="#{common.all}">All</option>
                         <option th:each="s : ${itemStatus}"
-                                th:value="${s}"
-                                th:text="${s.displayName}"
+                                th:value="${s.name()}"
+                                th:text="#{${'status.' + s.name()}}"
                                 th:selected="${param.status != null and param.status[0] == s.name()}"></option>
                     </select>
                 </div>
