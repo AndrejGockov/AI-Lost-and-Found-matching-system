@@ -1,5 +1,16 @@
-<footer xmlns:th="http://www.thymeleaf.org" class="bg-dark text-white py-3">
-    <div class="footer prevent-select text-center">
-        <p class="mb-0 text-white">&copy; <span th:text="#{footer.faculty}">Факултет за информатички науки и компјутерско инженерство - Скопје</span></p>
+<footer xmlns:th="http://www.thymeleaf.org" class="finki-footer d-print-none">
+    <div class="container-xxl py-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <img src="/FINKI-logo.png" th:alt="#{footer.faculty}" alt="Факултет за информатички науки и компјутерско инженерство" class="finki-footer-logo">
+            <span th:text="#{footer.adress}">ул. Руѓер Бошковиќ 16, 1000 Скопје</span>
+        </div>
+        <div class="d-flex flex-wrap gap-3">
+            <a href="https://dashboard.finki.ukim.mk/" th:text="#{footer.finkiServices}">ФИНКИ Сервиси</a>
+            <a href="https://www.finki.ukim.mk/">finki.ukim.mk</a>
+            <span>&copy; <span th:text="${#temporals.year(#temporals.createToday())}">2026</span> <span th:text="#{footer.faculty}">ФИНКИ</span></span>
+            <!--/* Commit hash intentionally hidden (parser-level comment: never sent to the browser)
+            <span class="finki-footer-commit font-monospace small" title="Верзија (commit)">5cd5e49a</span>
+            */-->
+        </div>
     </div>
 </footer>

@@ -19,7 +19,7 @@
             padding: 0.25rem 0.6rem;
         }
         .icon-link:hover {
-            color: #0dcaf0 !important;
+            color: #2b92d0 !important;
         }
         .icon-wrapper {
             position: relative;
@@ -29,9 +29,9 @@
     </style>
 </head>
 <body>
-<header th:fragment="header" class="navbar navbar-expand-lg navbar-dark bg-dark px-4 py-3 d-print-none" id="headerpdf">
+<header th:fragment="header" class="navbar navbar-expand-lg finki-navbar px-4 py-2 d-print-none" id="headerpdf">
     <!-- Brand / Logo Endpoint -->
-    <a class="nav-link d-flex align-items-center gap-2 text-white text-decoration-none" href="/">
+    <a class="nav-link finki-brand d-flex align-items-center gap-2 text-decoration-none" href="/">
         <img src="/FINKI-logo.png" alt="" id="logo-image" style="width: 25px;"/>
         <span th:text="#{header.brand}">ФИНКИ Изгубено Најдено</span>
     </a>
@@ -40,10 +40,10 @@
         <span class="navbar-toggler-icon"></span>
     </button>
 
-    <div class="offcanvas offcanvas-end bg-dark text-white" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel">
+    <div class="offcanvas offcanvas-end finki-offcanvas" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel">
         <div class="offcanvas-header">
             <h5 class="offcanvas-title" id="offcanvasNavbarLabel" th:text="#{header.navTitle}">Навигација</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" th:aria-label="#{common.close}"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" th:aria-label="#{common.close}"></button>
         </div>
         <div class="offcanvas-body align-items-center">
             <!-- Nav Links -->
@@ -69,12 +69,9 @@
                        th:attr="data-lang=${#locale.language}"
                        aria-label="Промени јазик">
 
+                        <i class="bi bi-translate" aria-hidden="true"></i>
                         <span class="lang" th:classappend="${#locale.language == 'mk'} ? ' lang--active'">MK</span>
-
-                        <span class="lang-toggle__track" aria-hidden="true">
-                            <span class="lang-toggle__thumb"></span>
-                        </span>
-
+                        <span class="lang-sep" aria-hidden="true">|</span>
                         <span class="lang" th:classappend="${#locale.language == 'en'} ? ' lang--active'">EN</span>
                     </a>
                 </div>
@@ -105,7 +102,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="#" class="nav-link text-info" id="username" sec:authentication="name"></a>
+                        <a href="#" class="nav-link finki-user" id="username" sec:authentication="name"></a>
                     </li>
                 </th:block>
             </ul>
