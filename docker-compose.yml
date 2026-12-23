@@ -1,0 +1,54 @@
+services:
+  finki_services_db:
+    image: postgres:16
+    container_name: finki_services_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - "54322:5432"
+    volumes:
+      - finki_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  lost_found:
+    build: ./lost_found
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      SPRING_DATASOURCE_URL: ${DB_URL}
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+
+#      EMBEDDING_SERVICE_URL: http://embedding_api:8000
+    ports:
+      - "8080:8080"
+    depends_on:
+      finki_services_db:
+        condition: service_healthy
+#      embedding_api:
+#        condition: service_healthy
+
+  embedding_api:
+    build: ./embedding_api
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - hf_cache:/root/.cache/huggingface
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10m
+
+volumes:
+  finki_pgdata:
+  hf_cache:
