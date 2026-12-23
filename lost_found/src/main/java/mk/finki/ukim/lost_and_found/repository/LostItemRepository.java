@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 
 @Repository
@@ -31,5 +32,7 @@ public interface LostItemRepository extends JpaSpecificationRepository<LostItem,
     void updateEmbedding(@Param("id") String id, @Param("embedding") double[] embedding);
 
     List<LostItem> findAllByStatusAndPoster_IdNot(ItemStatus status, String posterId);
+
+    List<LostItem> findAllByStatusAndPoster_IdNotIn(ItemStatus status, Collection<String> posterIds);
 
 }

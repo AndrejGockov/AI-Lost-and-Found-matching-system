@@ -7,6 +7,7 @@ import mk.finki.ukim.lost_and_found.model.domain.User;
 import mk.finki.ukim.lost_and_found.model.dto.CreateOrUpdateLostItemRequestDto;
 import mk.finki.ukim.lost_and_found.model.dto.DisplayLostItemResponseDto;
 import mk.finki.ukim.lost_and_found.model.enums.ItemStatus;
+import mk.finki.ukim.lost_and_found.model.events.LostItemChangedEvent;
 import mk.finki.ukim.lost_and_found.model.exceptions.CanOnlyModifyUnresolvedItemsException;
 import mk.finki.ukim.lost_and_found.model.exceptions.LostItemNotFoundException;
 import mk.finki.ukim.lost_and_found.model.exceptions.OnlyPosterCanModifyPostException;
@@ -17,6 +18,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import mk.finki.ukim.lost_and_found.service.application.ItemImageEmbeddingService;
+import org.springframework.context.ApplicationEventPublisher;
 
 
 @Service
@@ -24,13 +26,16 @@ public class LostItemApplicationServiceImpl implements LostItemApplicationServic
     private final UserService userService;
     private final LostItemService lostItemService;
     private final ItemImageEmbeddingService itemImageEmbeddingService;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     public LostItemApplicationServiceImpl(UserService userService,
                                           LostItemService lostItemService,
-                                          ItemImageEmbeddingService itemImageEmbeddingService) {
+                                          ItemImageEmbeddingService itemImageEmbeddingService,
+                                          ApplicationEventPublisher applicationEventPublisher) {
         this.userService = userService;
         this.lostItemService = lostItemService;
         this.itemImageEmbeddingService = itemImageEmbeddingService;
+        this.applicationEventPublisher=applicationEventPublisher;
     }
 
     @Override
@@ -52,6 +57,7 @@ public class LostItemApplicationServiceImpl implements LostItemApplicationServic
     public DisplayLostItemResponseDto create(CreateOrUpdateLostItemRequestDto createOrUpdateLostItemRequestDto, User user) {
         LostItem created = lostItemService.create(createOrUpdateLostItemRequestDto.toLostItem(user));
         itemImageEmbeddingService.embedLostImages(created.getImages());
+        applicationEventPublisher.publishEvent(new LostItemChangedEvent(created.getId()));
         return DisplayLostItemResponseDto.from(created);
     }
 
@@ -73,6 +79,7 @@ public class LostItemApplicationServiceImpl implements LostItemApplicationServic
 
         LostItem updated = lostItemService.update(id, updateLostItemRequestDto.toLostItem(user));
         itemImageEmbeddingService.embedLostImages(updated.getImages());
+        applicationEventPublisher.publishEvent(new LostItemChangedEvent(updated.getId()));
         return DisplayLostItemResponseDto.from(updated);
     }
 

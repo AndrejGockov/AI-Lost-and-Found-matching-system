@@ -7,6 +7,7 @@ import mk.finki.ukim.lost_and_found.model.domain.User;
 import mk.finki.ukim.lost_and_found.model.dto.CreateOrUpdateFoundItemRequestDto;
 import mk.finki.ukim.lost_and_found.model.dto.DisplayFoundItemResponseDto;
 import mk.finki.ukim.lost_and_found.model.enums.ItemStatus;
+import mk.finki.ukim.lost_and_found.model.events.FoundItemChangedEvent;
 import mk.finki.ukim.lost_and_found.model.exceptions.CanOnlyModifyUnresolvedItemsException;
 import mk.finki.ukim.lost_and_found.model.exceptions.FoundItemNotFoundException;
 import mk.finki.ukim.lost_and_found.model.exceptions.OnlyHolderCanModifyPostException;
@@ -17,7 +18,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import mk.finki.ukim.lost_and_found.service.application.ItemImageEmbeddingService;
-
+import org.springframework.context.ApplicationEventPublisher;
 
 @Service
 public class FoundItemApplicationServiceImpl implements FoundItemApplicationService {
@@ -25,13 +26,16 @@ public class FoundItemApplicationServiceImpl implements FoundItemApplicationServ
     private final UserService userService;
     private final FoundItemService foundItemService;
     private final ItemImageEmbeddingService itemImageEmbeddingService;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     public FoundItemApplicationServiceImpl(UserService userService,
                                            FoundItemService foundItemService,
-                                           ItemImageEmbeddingService itemImageEmbeddingService) {
+                                           ItemImageEmbeddingService itemImageEmbeddingService,
+                                           ApplicationEventPublisher applicationEventPublisher) {
         this.userService = userService;
         this.foundItemService = foundItemService;
         this.itemImageEmbeddingService = itemImageEmbeddingService;
+        this.applicationEventPublisher=applicationEventPublisher;
     }
 
     @Override
@@ -62,6 +66,7 @@ public class FoundItemApplicationServiceImpl implements FoundItemApplicationServ
         User holder = userService.findByUsername(requestDto.holderId());
         FoundItem created = foundItemService.create(requestDto.toFoundItem(poster, holder));
         itemImageEmbeddingService.embedFoundImages(created.getImages());
+        applicationEventPublisher.publishEvent(new FoundItemChangedEvent(created.getId()));
         return DisplayFoundItemResponseDto.from(created);
     }
 
@@ -88,6 +93,7 @@ public class FoundItemApplicationServiceImpl implements FoundItemApplicationServ
         );
         itemImageEmbeddingService.embedFoundImages(updated.getImages());
 
+        applicationEventPublisher.publishEvent(new FoundItemChangedEvent(updated.getId()));
         return DisplayFoundItemResponseDto.from(updated);
     }
 
