@@ -1,0 +1,13 @@
+.vscode/
+.idea
+.env
+about/
+
+lost_found/target/
+**/target/
+
+embedding_api/.venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
