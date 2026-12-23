@@ -17,29 +17,11 @@ services:
       timeout: 5s
       retries: 10
 
-  lost_found:
-    build: ./lost_found
-    restart: unless-stopped
-    env_file: .env
-    environment:
-      SPRING_DATASOURCE_URL: ${DB_URL}
-      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
-
-#      EMBEDDING_SERVICE_URL: http://embedding_api:8000
-    ports:
-      - "8080:8080"
-    depends_on:
-      finki_services_db:
-        condition: service_healthy
-#      embedding_api:
-#        condition: service_healthy
-
-  embedding_api:
+  embedding-api:
     build: ./embedding_api
     restart: unless-stopped
     ports:
-      - "127.0.0.1:8000:8000"
+      - "8000:8000"
     volumes:
       - hf_cache:/root/.cache/huggingface
     healthcheck:
@@ -48,6 +30,23 @@ services:
       timeout: 5s
       retries: 6
       start_period: 10m
+
+  lost_found_app:
+    build: ./lost_found
+    restart: unless-stopped
+    env_file: .env
+    environment:
+#      SPRING_DATASOURCE_URL: ${DB_URL}
+#      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
+#      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      EMBEDDING_SERVICE_URL: http://embedding-api:8000
+    ports:
+      - "8080:8080"
+    depends_on:
+      finki_services_db:
+        condition: service_healthy
+  #      embedding_api:
+  #        condition: service_healthy
 
 volumes:
   finki_pgdata:

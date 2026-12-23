@@ -17,7 +17,7 @@ public class EmbeddingClientServiceImpl implements EmbeddingClientService {
 
     private final RestClient restClient;
 
-    public EmbeddingClientServiceImpl(@Value("${embedding.service.url:http://localhost:8000}") String baseUrl) {
+    public EmbeddingClientServiceImpl(@Value("${EMBEDDING_SERVICE_URL:http://localhost:8000}") String baseUrl) {
 
         HttpClient httpClient = HttpClient.newBuilder()
                 .version(HttpClient.Version.HTTP_1_1)
