@@ -21,15 +21,20 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import mk.finki.ukim.lost_and_found.service.application.ItemMatchApplicationService;
+import mk.finki.ukim.lost_and_found.service.application.ItemMatchApplicationService;
+
 
 @RequestMapping({"/lost-items"})
 @Controller
 @AllArgsConstructor
 public class LostItemController {
     private static final int MATCH_LIMIT = 5;
+
     private final LostItemApplicationService lostItemApplicationService;
-    private final UserService userService;
     private final ItemMatchApplicationService itemMatchApplicationService;
+    private final UserService userService;
+
+
 
     @GetMapping
     public String getLostItemsPage(@RequestParam(required = false) String title,
@@ -60,8 +65,8 @@ public class LostItemController {
                 .orElseThrow(() -> new LostItemNotFoundException(id));
 
         // Matches only for the poster or staff, and only while the item is still open
-        boolean canSeeMatches = item.posterId().equals(user.getId());
-        if (canSeeMatches) {
+        boolean canSeeMatches = item.posterId().equals(user.getId()) || !isStudent;
+        if (canSeeMatches && item.status() == ItemStatus.UNRESOLVED) {
             model.addAttribute("matches",
                     itemMatchApplicationService.findFoundMatchesForLostItem(id, user, MATCH_LIMIT));
         }
@@ -72,7 +77,6 @@ public class LostItemController {
         model.addAttribute("itemStatus", ItemStatus.values());
         return "lostItems/lostItemDetails";
     }
-
     @GetMapping("/add")
     public String addLostItem(){
         return "lostItems/lostItemForm";

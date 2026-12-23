@@ -16,15 +16,21 @@ import mk.finki.ukim.lost_and_found.service.domain.UserService;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import mk.finki.ukim.lost_and_found.service.application.ItemImageEmbeddingService;
+
 
 @Service
 public class LostItemApplicationServiceImpl implements LostItemApplicationService {
     private final UserService userService;
     private final LostItemService lostItemService;
+    private final ItemImageEmbeddingService itemImageEmbeddingService;
 
-    public LostItemApplicationServiceImpl(UserService userService, LostItemService lostItemService) {
+    public LostItemApplicationServiceImpl(UserService userService,
+                                          LostItemService lostItemService,
+                                          ItemImageEmbeddingService itemImageEmbeddingService) {
         this.userService = userService;
         this.lostItemService = lostItemService;
+        this.itemImageEmbeddingService = itemImageEmbeddingService;
     }
 
     @Override
@@ -44,11 +50,9 @@ public class LostItemApplicationServiceImpl implements LostItemApplicationServic
     @Override
     @Transactional
     public DisplayLostItemResponseDto create(CreateOrUpdateLostItemRequestDto createOrUpdateLostItemRequestDto, User user) {
-        return DisplayLostItemResponseDto.from(
-                lostItemService.create(
-                        createOrUpdateLostItemRequestDto.toLostItem(user)
-                )
-        );
+        LostItem created = lostItemService.create(createOrUpdateLostItemRequestDto.toLostItem(user));
+        itemImageEmbeddingService.embedLostImages(created.getImages());
+        return DisplayLostItemResponseDto.from(created);
     }
 
     @Override
@@ -67,11 +71,9 @@ public class LostItemApplicationServiceImpl implements LostItemApplicationServic
             throw new CanOnlyModifyUnresolvedItemsException();
         }
 
-        return DisplayLostItemResponseDto.from(
-                lostItemService.update(id,
-                        updateLostItemRequestDto.toLostItem(user)
-                )
-        );
+        LostItem updated = lostItemService.update(id, updateLostItemRequestDto.toLostItem(user));
+        itemImageEmbeddingService.embedLostImages(updated.getImages());
+        return DisplayLostItemResponseDto.from(updated);
     }
 
     @Override

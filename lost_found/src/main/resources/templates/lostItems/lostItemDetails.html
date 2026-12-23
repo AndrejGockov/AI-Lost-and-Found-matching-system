@@ -141,6 +141,9 @@
         </div>
     </div>
     <!-- Possible matches: found items -->
+
+
+    <!-- Possible matches: found items -->
     <div th:if="${matches != null}" class="card shadow-sm mb-4 border" style="transform: none !important; box-shadow: 0 .125rem .25rem rgba(0,0,0,.075) !important; transition: none !important;">
         <div class="card-body">
             <h5 class="mb-3"><i class="fas fa-box-open me-2 text-primary-custom"></i><span th:text="#{matches.foundTitle}">Possible matching found items</span></h5>
@@ -149,7 +152,6 @@
 
             <ul th:unless="${matches.empty}" class="list-group">
                 <li class="list-group-item d-flex align-items-center gap-3" th:each="m : ${matches}">
-                    <!-- Thumbnail or placeholder -->
                     <img th:if="${m.item.images != null and !m.item.images.empty}"
                          th:src="@{/found-items/images/{id}(id=${m.item.images[0].id})}"
                          th:alt="#{details.imageAlt}"
@@ -175,6 +177,10 @@
                         </div>
                     </div>
 
+                    <span th:if="${m.imageSimilarityPercent != null}" class="small text-muted"
+                          th:title="#{matches.imageSimilarity}">
+                        <i class="fas fa-image me-1"></i><span th:text="${m.imageSimilarityPercent}">0</span>%
+                    </span>
                     <span class="badge-relative badge-relative-soon">
                         <span th:text="${m.similarityPercent}">0</span>% <span th:text="#{matches.similarity}">match</span>
                     </span>

@@ -30,7 +30,6 @@ public class ItemMatchApplicationServiceImpl implements ItemMatchApplicationServ
         LostItem target = lostItemRepository.findById(lostItemId)
                 .orElseThrow(() -> new LostItemNotFoundException(lostItemId));
 
-        // Skip found items the current user posted or currently holds
         List<FoundItem> candidates = foundItemRepository
                 .findAllByStatusAndPoster_IdNotAndHolder_IdNot(
                         ItemStatus.UNRESOLVED, currentUser.getId(), currentUser.getId());
@@ -47,7 +46,6 @@ public class ItemMatchApplicationServiceImpl implements ItemMatchApplicationServ
         FoundItem target = foundItemRepository.findById(foundItemId)
                 .orElseThrow(() -> new FoundItemNotFoundException(foundItemId));
 
-        // Skip lost items the current user posted
         List<LostItem> candidates = lostItemRepository
                 .findAllByStatusAndPoster_IdNot(ItemStatus.UNRESOLVED, currentUser.getId());
 

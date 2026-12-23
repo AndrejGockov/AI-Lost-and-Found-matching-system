@@ -16,16 +16,22 @@ import mk.finki.ukim.lost_and_found.service.domain.UserService;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import mk.finki.ukim.lost_and_found.service.application.ItemImageEmbeddingService;
+
 
 @Service
 public class FoundItemApplicationServiceImpl implements FoundItemApplicationService {
 
     private final UserService userService;
     private final FoundItemService foundItemService;
+    private final ItemImageEmbeddingService itemImageEmbeddingService;
 
-    public FoundItemApplicationServiceImpl(UserService userService, FoundItemService foundItemService) {
+    public FoundItemApplicationServiceImpl(UserService userService,
+                                           FoundItemService foundItemService,
+                                           ItemImageEmbeddingService itemImageEmbeddingService) {
         this.userService = userService;
         this.foundItemService = foundItemService;
+        this.itemImageEmbeddingService = itemImageEmbeddingService;
     }
 
     @Override
@@ -55,6 +61,7 @@ public class FoundItemApplicationServiceImpl implements FoundItemApplicationServ
     public DisplayFoundItemResponseDto create(CreateOrUpdateFoundItemRequestDto requestDto, User poster) {
         User holder = userService.findByUsername(requestDto.holderId());
         FoundItem created = foundItemService.create(requestDto.toFoundItem(poster, holder));
+        itemImageEmbeddingService.embedFoundImages(created.getImages());
         return DisplayFoundItemResponseDto.from(created);
     }
 
@@ -79,6 +86,7 @@ public class FoundItemApplicationServiceImpl implements FoundItemApplicationServ
                 id,
                 requestDto.toFoundItem(existing.getPoster(), holder)
         );
+        itemImageEmbeddingService.embedFoundImages(updated.getImages());
 
         return DisplayFoundItemResponseDto.from(updated);
     }

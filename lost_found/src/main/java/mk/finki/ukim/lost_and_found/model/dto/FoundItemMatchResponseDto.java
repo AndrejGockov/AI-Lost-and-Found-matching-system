@@ -4,7 +4,8 @@ import mk.finki.ukim.lost_and_found.service.domain.ItemMatchingService.FoundMatc
 
 public record FoundItemMatchResponseDto(
         DisplayFoundItemResponseDto item,
-        int similarityPercent
+        int similarityPercent,
+        Integer imageSimilarityPercent
 ) {
     public static FoundItemMatchResponseDto from(FoundMatchResult result) {
         // Non-identifiable items only expose the restricted view
@@ -12,7 +13,17 @@ public record FoundItemMatchResponseDto(
                 ? DisplayFoundItemResponseDto.from(result.item())
                 : DisplayFoundItemResponseDto.fromRestricted(result.item());
 
-        double clamped = Math.max(0, Math.min(1, result.cosineSimilarity()));
-        return new FoundItemMatchResponseDto(dto, (int) Math.round(clamped * 100));
+        return new FoundItemMatchResponseDto(
+                dto,
+                toPercent(result.cosineSimilarity()),
+                toPercentOrNull(result.imageSimilarity()));
+    }
+
+    private static int toPercent(double value) {
+        return (int) Math.round(Math.max(0, Math.min(1, value)) * 100);
+    }
+
+    private static Integer toPercentOrNull(Double value) {
+        return value == null ? null : toPercent(value);
     }
 }

@@ -33,4 +33,8 @@ public class LostItemImage {
 
     @Column(name = "size_bytes", nullable = false)
     private int sizeBytes;
+
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(columnDefinition = "float[]")
+    private double[] embedding;
 }

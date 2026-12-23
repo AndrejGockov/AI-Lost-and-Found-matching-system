@@ -4,12 +4,21 @@ import mk.finki.ukim.lost_and_found.service.domain.ItemMatchingService.LostMatch
 
 public record LostItemMatchResponseDto(
         DisplayLostItemResponseDto item,
-        int similarityPercent
+        int similarityPercent,
+        Integer imageSimilarityPercent
 ) {
     public static LostItemMatchResponseDto from(LostMatchResult result) {
-        double clamped = Math.max(0, Math.min(1, result.cosineSimilarity()));
         return new LostItemMatchResponseDto(
                 DisplayLostItemResponseDto.from(result.item()),
-                (int) Math.round(clamped * 100));
+                toPercent(result.cosineSimilarity()),
+                toPercentOrNull(result.imageSimilarity()));
+    }
+
+    private static int toPercent(double value) {
+        return (int) Math.round(Math.max(0, Math.min(1, value)) * 100);
+    }
+
+    private static Integer toPercentOrNull(Double value) {
+        return value == null ? null : toPercent(value);
     }
 }

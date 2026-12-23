@@ -33,4 +33,8 @@ public class FoundItemImage {
     @JdbcTypeCode(SqlTypes.VARBINARY)
     @Column(name = "img_bytes", nullable = false)
     private byte[] imgBytes;
+
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(columnDefinition = "float[]")
+    private double[] embedding;
 }

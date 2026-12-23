@@ -13,7 +13,15 @@ public interface ItemMatchingService {
 
     double cosineSimilarity(double[] a, double[] b);
 
-    record FoundMatchResult(FoundItem item, double cosineSimilarity, double totalScore) {}
+    record FoundMatchResult(FoundItem item, double cosineSimilarity, Double imageSimilarity, double totalScore) {
+        public FoundMatchResult(FoundItem item, double cosineSimilarity, double totalScore) {
+            this(item, cosineSimilarity, null, totalScore);
+        }
+    }
 
-    record LostMatchResult(LostItem item, double cosineSimilarity, double totalScore) {}
+    record LostMatchResult(LostItem item, double cosineSimilarity, Double imageSimilarity, double totalScore) {
+        public LostMatchResult(LostItem item, double cosineSimilarity, double totalScore) {
+            this(item, cosineSimilarity, null, totalScore);
+        }
+    }
 }
