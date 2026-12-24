@@ -1,4 +1,4 @@
-package mk.finki.ukim.lost_and_found.web;
+package mk.finki.ukim.lost_and_found.web.advice;
 
 import lombok.AllArgsConstructor;
 import mk.finki.ukim.lost_and_found.model.domain.User;
