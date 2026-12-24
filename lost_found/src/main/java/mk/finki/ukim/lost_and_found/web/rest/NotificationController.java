@@ -1,4 +1,4 @@
-package mk.finki.ukim.lost_and_found.web;
+package mk.finki.ukim.lost_and_found.web.rest;
 
 import java.security.Principal;
 import java.util.List;
