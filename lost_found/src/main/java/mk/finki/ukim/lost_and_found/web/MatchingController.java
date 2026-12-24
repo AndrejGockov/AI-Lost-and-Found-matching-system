@@ -3,6 +3,7 @@ package mk.finki.ukim.lost_and_found.web;
 import lombok.RequiredArgsConstructor;
 import mk.finki.ukim.lost_and_found.model.domain.FoundItem;
 import mk.finki.ukim.lost_and_found.model.domain.LostItem;
+import mk.finki.ukim.lost_and_found.model.dto.MatchDto;
 import mk.finki.ukim.lost_and_found.model.enums.ItemStatus;
 import mk.finki.ukim.lost_and_found.service.domain.FoundItemService;
 import mk.finki.ukim.lost_and_found.service.domain.ItemMatchingService;
@@ -14,22 +15,14 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/dev/matching")
 @RequiredArgsConstructor
-public class MatchingDebugController {
+public class MatchingController {
 
     private final LostItemService lostItemService;
     private final FoundItemService foundItemService;
     private final ItemMatchingService itemMatchingService;
 
-    public record MatchDebugDto(
-            String id,
-            String title,
-            String location,
-            double cosineSimilarity,
-            double totalScore
-    ) {}
-
     @GetMapping("/lost/{lostItemId}")
-    public List<MatchDebugDto> matchesForLost(
+    public List<MatchDto> matchesForLost(
             @PathVariable String lostItemId,
             @RequestParam(defaultValue = "5") int limit
     ) {
@@ -39,7 +32,7 @@ public class MatchingDebugController {
         List<FoundItem> candidates = foundItemService.findAll(ItemStatus.UNRESOLVED);
 
         return itemMatchingService.findMatchesForLostItem(target, candidates, limit).stream()
-                .map(m -> new MatchDebugDto(
+                .map(m -> new MatchDto(
                         m.item().getId(),
                         m.item().getTitle(),
                         m.item().getLocationFound(),
@@ -50,7 +43,7 @@ public class MatchingDebugController {
     }
 
     @GetMapping("/found/{foundItemId}")
-    public List<MatchDebugDto> matchesForFound(
+    public List<MatchDto> matchesForFound(
             @PathVariable String foundItemId,
             @RequestParam(defaultValue = "5") int limit
     ) {
@@ -60,7 +53,7 @@ public class MatchingDebugController {
         List<LostItem> candidates = lostItemService.findAll(ItemStatus.UNRESOLVED);
 
         return itemMatchingService.findMatchesForFoundItem(target, candidates, limit).stream()
-                .map(m -> new MatchDebugDto(
+                .map(m -> new MatchDto(
                         m.item().getId(),
                         m.item().getTitle(),
                         m.item().getLocationLost(),
