@@ -1,4 +1,4 @@
-package mk.finki.ukim.lost_and_found.web;
+package mk.finki.ukim.lost_and_found.web.controller;
 
 import jakarta.validation.Valid;
 import java.security.Principal;
@@ -22,7 +22,6 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import mk.finki.ukim.lost_and_found.service.application.ItemMatchApplicationService;
 import mk.finki.ukim.lost_and_found.service.application.ItemMatchApplicationService;
 
 
